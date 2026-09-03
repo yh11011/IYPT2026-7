@@ -1,0 +1,1 @@
+When an object with different principal moments of inertia about each axis is thrown while it rotates, it can suddenly start rotating around an axis different from the one it was initially rotating about. Investigate how the rotational motion of such an object is affected by relevant parameters during its free fall.

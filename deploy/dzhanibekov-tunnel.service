@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare Tunnel for Dzhanibekov simulator
+After=network-online.target dzhanibekov-simulator.service
+Wants=network-online.target
+Requires=dzhanibekov-simulator.service
+
+[Service]
+Type=simple
+User=ubuntu
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:4174 run 6d269f85-b5ad-4312-a119-4bbe7ccd80b6
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
