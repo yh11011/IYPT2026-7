@@ -2,6 +2,8 @@
 
 An interactive, browser-based visualization of torque-free asymmetric rigid-body rotation, the intermediate axis theorem, and the Dzhanibekov effect.
 
+Live site: <https://dzhanibekov.nex11.me/>
+
 The interface is written in Traditional Chinese and includes:
 
 - T-handle, tennis-racket, and asymmetric-block models
@@ -28,3 +30,6 @@ The simulation integrates Euler's torque-free rigid-body equations with a fourth
 
 The initial standalone Canvas application was generated in a publicly shared Google Gemini conversation and exported for use as part of a research report. Gemini-specific runtime bridge scripts were excluded from this standalone version.
 
+## Deployment
+
+GitHub Pages deployment is configured in `.github/workflows/pages.yml`. The `deploy/` directory also contains the systemd unit templates used by the independent Cloudflare Tunnel deployment.
