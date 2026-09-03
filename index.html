@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中主軸定理與賈尼別科夫效應 (Dzhanibekov Effect) 3D 物理模擬器</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    <!-- OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
+    <style>
+        /* Custom scrollbar for modern appearance */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.8);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-4{left:1rem}.top-0{top:0px}.top-4{top:1rem}.z-10{z-index:10}.z-20{z-index:20}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:0.625rem}.h-24{height:6rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-auto{height:auto}.h-full{height:100%}.h-screen{height:100vh}.max-h-\[50vh\]{max-height:50vh}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-20{width:5rem}.w-32{width:8rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-\[1px\]{width:1px}.w-\[320px\]{width:320px}.w-full{width:100%}.w-screen{width:100vw}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-400\/40{border-color:rgb(251 191 36 / 0.4)}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/40{border-color:rgb(51 65 85 / 0.4)}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-600\/80{background-color:rgb(217 119 6 / 0.8)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/40{background-color:rgb(30 41 59 / 0.4)}.bg-slate-800\/60{background-color:rgb(30 41 59 / 0.6)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/75{background-color:rgb(15 23 42 / 0.75)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-2{padding-bottom:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-blue-500{accent-color:#3b82f6}.accent-emerald-500{accent-color:#10b981}.accent-red-500{accent-color:#ef4444}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}@media (min-width: 768px){.md\:h-full{height:100%}.md\:max-h-full{max-height:100%}.md\:w-96{width:24rem}.md\:w-\[420px\]{width:420px}.md\:flex-row{flex-direction:row}.md\:border-l{border-left-width:1px}.md\:border-t-0{border-top-width:0px}}</style></head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased overflow-hidden select-none h-screen w-screen flex flex-col md:flex-row">
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container" class="relative flex-1 h-full w-full bg-black overflow-hidden">
+        <!-- Floating Info Overlay / Status -->
+        <div class="absolute top-4 left-4 z-10 flex flex-col gap-2 pointer-events-none">
+            <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 p-3.5 rounded-xl shadow-2xl max-w-sm pointer-events-auto">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-700/60 mb-2">
+                    <h1 class="text-sm font-bold tracking-wide text-cyan-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                        剛體非對稱旋轉動力學
+                    </h1>
+                    <span id="stability-tag" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40">中主軸不穩定 (Unstable Dzhanibekov)</span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-slate-800/60 p-2 rounded border border-slate-700/40">
+                        <span class="text-slate-400 block text-[10px]">翻轉次數 (Flips)</span>
+                        <span id="flip-count" class="text-lg font-mono font-bold text-amber-400">1</span>
+                    </div>
+                    <div class="bg-slate-800/60 p-2 rounded border border-slate-700/40">
+                        <span class="text-slate-400 block text-[10px]">翻轉半週期估計</span>
+                        <span id="flip-period" class="text-lg font-mono font-bold text-emerald-400">-- s</span>
+                    </div>
+                    <div class="bg-slate-800/60 p-2 rounded border border-slate-700/40">
+                        <span class="text-slate-400 block text-[10px]">轉動動能 $E_{\text{rot}}$</span>
+                        <span id="energy-disp" class="text-xs font-mono text-cyan-300">39.601 J</span>
+                    </div>
+                    <div class="bg-slate-800/60 p-2 rounded border border-slate-700/40">
+                        <span class="text-slate-400 block text-[10px]">角動量模長 $|\mathbf{L}|$</span>
+                        <span id="momentum-disp" class="text-xs font-mono text-cyan-300">13.200 N·m·s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vector Legend -->
+            <div class="bg-slate-900/75 backdrop-blur-sm border border-slate-800/80 px-3 py-2 rounded-lg text-[11px] flex gap-3 pointer-events-auto">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span>主軸 $I_1$ (最小)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>主軸 $I_2$ (中間)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>主軸 $I_3$ (最大)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>$\boldsymbol{\omega}$ 角速度</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>$\mathbf{L}$ 角動量(空間固定)</span>
+            </div>
+        </div>
+
+        <!-- Real-time Oscilloscope Chart (Angular Velocities) -->
+        <div class="absolute bottom-4 left-4 z-10 w-[320px] md:w-[420px] bg-slate-900/85 backdrop-blur-md border border-slate-800 p-3 rounded-xl shadow-2xl">
+            <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5 font-medium">
+                <span>角速度分量相圖 (Body-frame $\omega_i(t)$)</span>
+                <div class="flex items-center gap-2 text-[10px]">
+                    <span class="text-red-400">● $\omega_1$</span>
+                    <span class="text-emerald-400">● $\omega_2$</span>
+                    <span class="text-blue-400">● $\omega_3$</span>
+                </div>
+            </div>
+            <canvas id="graph-canvas" class="w-full h-24 bg-slate-950/90 rounded border border-slate-800" width="392" height="94"></canvas>
+        </div>
+
+        <!-- Bottom Center Playback Floating Bar -->
+        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-4 py-2 rounded-full border border-slate-800 shadow-xl">
+            <button id="btn-play" class="p-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition">
+                <svg id="play-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                <svg id="pause-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>
+            </button>
+            <button id="btn-reset" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="重置物理狀態">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </button>
+            <button id="btn-perturb" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-600/80 hover:bg-amber-500 text-white border border-amber-400/40 transition" title="注入微小擾動">
+                + 微小擾動
+            </button>
+            <div class="h-4 w-[1px] bg-slate-700"></div>
+            <span class="text-xs text-slate-400">速度:</span>
+            <input id="time-scale" type="range" min="0.1" max="2.0" step="0.05" value="1.0" class="w-20 accent-blue-500 cursor-pointer">
+            <span id="speed-val" class="text-xs font-mono text-slate-300 w-8">1.0x</span>
+        </div>
+    <canvas width="864" height="505" style="display: block; width: 864px; height: 505px;"></canvas></div>
+
+    <!-- Control & Physics Parameter Sidebar -->
+    <div class="w-full md:w-96 bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col h-auto md:h-full max-h-[50vh] md:max-h-full overflow-y-auto">
+        
+        <!-- Tab Header -->
+        <div class="p-4 border-b border-slate-800 sticky top-0 bg-slate-900/95 backdrop-blur z-20">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                物理參數與實驗控制
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">調整主轉動慣量、初始自轉與拋體重力場</p>
+        </div>
+
+        <div class="p-4 space-y-5 flex-1 text-xs">
+
+            <!-- Presets Section -->
+            <div>
+                <label class="block text-slate-300 font-semibold mb-2">快速實驗預設 (Preset Scenarios)</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="preset-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-slate-700 transition" data-preset="dzhanibekov">
+                        <div class="font-bold text-amber-400">賈尼別科夫翻轉</div>
+                        <div class="text-[10px] text-slate-400">中主軸 $\omega_2$ 不穩定反轉</div>
+                    </button>
+                    <button class="preset-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-slate-700 transition" data-preset="racket">
+                        <div class="font-bold text-emerald-400">網球拍定理拋出</div>
+                        <div class="text-[10px] text-slate-400">拍面空中翻轉 180°</div>
+                    </button>
+                    <button class="preset-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-slate-700 transition" data-preset="stable-min">
+                        <div class="font-bold text-red-400">最小慣量軸旋轉</div>
+                        <div class="text-[10px] text-slate-400">圍繞 $I_1$ 穩定進動</div>
+                    </button>
+                    <button class="preset-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-slate-700 transition" data-preset="stable-max">
+                        <div class="font-bold text-blue-400">最大慣量軸旋轉</div>
+                        <div class="text-[10px] text-slate-400">圍繞 $I_3$ 穩定自旋</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Model Selection -->
+            <div>
+                <label class="block text-slate-300 font-semibold mb-2">3D 模型選擇</label>
+                <div class="flex gap-2">
+                    <button id="model-tbar" class="flex-1 py-1.5 rounded bg-blue-600 text-white font-medium border border-blue-500">T 型把手</button>
+                    <button id="model-racket" class="flex-1 py-1.5 rounded bg-slate-800 text-slate-300 font-medium hover:bg-slate-700">網球拍</button>
+                    <button id="model-block" class="flex-1 py-1.5 rounded bg-slate-800 text-slate-300 font-medium hover:bg-slate-700">非對稱磚塊</button>
+                </div>
+            </div>
+
+            <!-- Free Fall / Toss Simulation -->
+            <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-slate-200 font-semibold">自由落體 / 拋體運動 (Free Fall Toss)</label>
+                    <input id="toggle-gravity" type="checkbox" class="accent-blue-500 w-4 h-4 cursor-pointer">
+                </div>
+                <p class="text-[11px] text-slate-400 mb-2">
+                    在拋起自由落體過程中，均勻重力對剛體質心合力矩 $\boldsymbol{\tau}_{\text{CM}} = \mathbf{0}$，因此自轉翻轉動力學與微重力太空完全相同！
+                </p>
+                <div id="toss-controls" class="space-y-2 hidden">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400">拋出初速度 $V_{0y}$:</span>
+                        <input id="slider-vy" type="range" min="3" max="15" step="0.5" value="7" class="w-32 accent-blue-500">
+                        <span id="vy-val" class="font-mono text-slate-200 w-10 text-right">7 m/s</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400">視角模式:</span>
+                        <select id="camera-track-mode" class="bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-slate-200">
+                            <option value="follow">鎖定質心跟隨 (Follow CM)</option>
+                            <option value="world">慣性空間全景 (World Fixed)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Moments of Inertia Inputs -->
+            <div class="space-y-3 bg-slate-800/40 p-3 rounded-lg border border-slate-800">
+                <div class="flex items-center justify-between">
+                    <label class="text-slate-200 font-semibold">主轉動慣量 (Principal Moments of Inertia)</label>
+                    <span class="text-[10px] text-slate-400">滿足 $I_1 &lt; I_2 &lt; I_3$</span>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-red-400 font-medium">軸 1 慣量 $I_1$ (最小)</span>
+                        <span id="i1-val" class="font-mono text-slate-300">1.0</span>
+                    </div>
+                    <input id="slider-i1" type="range" min="0.5" max="4.0" step="0.1" value="1.0" class="w-full accent-red-500">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-emerald-400 font-medium">軸 2 慣量 $I_2$ (中間軸 - 不穩定)</span>
+                        <span id="i2-val" class="font-mono text-slate-300">2.2</span>
+                    </div>
+                    <input id="slider-i2" type="range" min="1.1" max="5.0" step="0.1" value="2.2" class="w-full accent-emerald-500">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-blue-400 font-medium">軸 3 慣量 $I_3$ (最大)</span>
+                        <span id="i3-val" class="font-mono text-slate-300">3.5</span>
+                    </div>
+                    <input id="slider-i3" type="range" min="2.0" max="7.0" step="0.1" value="3.5" class="w-full accent-blue-500">
+                </div>
+            </div>
+
+            <!-- Initial Angular Velocity -->
+            <div class="space-y-3 bg-slate-800/40 p-3 rounded-lg border border-slate-800">
+                <label class="block text-slate-200 font-semibold">初始固連角速度 $\boldsymbol{\omega}_0$ (rad/s)</label>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-red-400">$\omega_{01}$ (軸 1 擾動)</span>
+                        <span id="w1-val" class="font-mono text-slate-300">0.05</span>
+                    </div>
+                    <input id="slider-w1" type="range" min="-10" max="10" step="0.02" value="0.05" class="w-full accent-red-500">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-emerald-400">$\omega_{02}$ (軸 2 主自轉)</span>
+                        <span id="w2-val" class="font-mono text-slate-300">6.00</span>
+                    </div>
+                    <input id="slider-w2" type="range" min="-15" max="15" step="0.1" value="6.0" class="w-full accent-emerald-500">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-blue-400">$\omega_{03}$ (軸 3 擾動)</span>
+                        <span id="w3-val" class="font-mono text-slate-300">0.00</span>
+                    </div>
+                    <input id="slider-w3" type="range" min="-10" max="10" step="0.02" value="0.00" class="w-full accent-blue-500">
+                </div>
+            </div>
+
+            <!-- Visual Options -->
+            <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-800 space-y-2">
+                <label class="block text-slate-200 font-semibold">視覺標籤與輔助</label>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input id="check-trail" type="checkbox" checked="" class="accent-blue-500 rounded">
+                        <span>顯示末端翻轉軌跡</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input id="check-axes" type="checkbox" checked="" class="accent-blue-500 rounded">
+                        <span>顯示固連主軸系</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input id="check-omega" type="checkbox" checked="" class="accent-blue-500 rounded">
+                        <span>$\boldsymbol{\omega}$ 角速度向量</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input id="check-l" type="checkbox" checked="" class="accent-blue-500 rounded">
+                        <span>$\mathbf{L}$ 空間角動量</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Theoretical Background Accordion -->
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-slate-300 text-[11px] leading-relaxed">
+                <div class="font-bold text-white mb-1.5 flex items-center gap-1">
+                    <span>💡 為什麼中主軸會突變翻轉？</span>
+                </div>
+                <p class="mb-1.5">
+                    對於無外力矩剛體，歐拉方程式為：
+                </p>
+                <div class="bg-slate-950 p-2 rounded text-[10px] font-mono mb-2 text-slate-300 space-y-1">
+                    <div>I₁ dω₁/dt = (I₂ - I₃) ω₂ ω₃</div>
+                    <div>I₂ dω₂/dt = (I₃ - I₁) ω₃ ω₁</div>
+                    <div>I₃ dω₃/dt = (I₁ - I₂) ω₁ ω₂</div>
+                </div>
+                <p class="mb-1.5">
+                    若主要繞軸 2 自轉 ($\omega_2 \approx \Omega, \omega_1, \omega_3 \ll \Omega$)，線性化後可得：
+                </p>
+                <div class="bg-slate-950 p-1.5 rounded text-[10px] font-mono mb-1.5 text-amber-300 text-center">
+                    d²ω₁/dt² = [ (I₂-I₃)(I₁-I₂) / (I₁ I₃) ] · Ω² · ω₁
+                </div>
+                <p>
+                    若 $I_1 &lt; I_2 &lt; I_3$，係數為<strong>正數</strong>，解為指數發散雙曲函數 $\sinh(\lambda t)$，即使初微擾只有 $10^{-4}$，相位軌道最終也會繞分離線（Separatrix）到達對稱反向平衡點，產生驚人的 <strong>180° 翻轉跳躍</strong>！
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Application Simulation Logic -->
+    <script>
+        // --- 1. Physics Engine Setup: 4th Order Runge-Kutta Integrator for Rigid Body Dynamics ---
+        class RigidBodyPhysics {
+            constructor() {
+                // Principal Moments of Inertia: I1 < I2 < I3
+                this.I1 = 1.0;
+                this.I2 = 2.2;
+                this.I3 = 3.5;
+
+                // Body-frame angular velocity (omega_1, omega_2, omega_3)
+                this.w = new THREE.Vector3(0.05, 6.0, 0.0);
+
+                // Space-frame orientation quaternion (q_w, q_x, q_y, q_z)
+                this.q = new THREE.Quaternion(0, 0, 0, 1);
+
+                // Free fall toss translation (position & velocity)
+                this.pos = new THREE.Vector3(0, 0, 0);
+                this.vel = new THREE.Vector3(0, 0, 0);
+                this.gravityEnabled = false;
+                this.g = 9.81;
+
+                // Initial parameters for reset
+                this.initialState = {
+                    I1: 1.0, I2: 2.2, I3: 3.5,
+                    w: new THREE.Vector3(0.05, 6.0, 0.0),
+                    pos: new THREE.Vector3(0, 0, 0),
+                    vel: new THREE.Vector3(0, 7.0, 0)
+                };
+
+                // Tracking flips
+                this.prevW2Sign = Math.sign(this.w.y);
+                this.flipCount = 0;
+                this.lastFlipTime = 0;
+                this.halfPeriod = null;
+                this.simTime = 0;
+            }
+
+            setInertia(i1, i2, i3) {
+                this.I1 = Math.max(0.1, i1);
+                this.I2 = Math.max(0.1, i2);
+                this.I3 = Math.max(0.1, i3);
+            }
+
+            setAngularVelocity(w1, w2, w3) {
+                this.w.set(w1, w2, w3);
+                this.prevW2Sign = Math.sign(this.w.y) || 1;
+            }
+
+            // Energy: E_rot = 0.5 * (I1*w1^2 + I2*w2^2 + I3*w3^2)
+            getRotationalEnergy() {
+                return 0.5 * (this.I1 * this.w.x * this.w.x + 
+                              this.I2 * this.w.y * this.w.y + 
+                              this.I3 * this.w.z * this.w.z);
+            }
+
+            // Angular momentum in body frame: L_body = (I1*w1, I2*w2, I3*w3)
+            getAngularMomentumBody() {
+                return new THREE.Vector3(
+                    this.I1 * this.w.x,
+                    this.I2 * this.w.y,
+                    this.I3 * this.w.z
+                );
+            }
+
+            // Angular momentum in spatial inertial frame: L_space = R(q) * L_body
+            getAngularMomentumSpace() {
+                const L_body = this.getAngularMomentumBody();
+                return L_body.applyQuaternion(this.q);
+            }
+
+            // Time derivative of body angular velocity (Euler's Equations)
+            computeDw(w) {
+                return new THREE.Vector3(
+                    ((this.I2 - this.I3) / this.I1) * w.y * w.z,
+                    ((this.I3 - this.I1) / this.I2) * w.z * w.x,
+                    ((this.I1 - this.I2) / this.I3) * w.x * w.y
+                );
+            }
+
+            // Quaternion derivative: dq/dt = 0.5 * q * (0, w)
+            computeDq(q, w) {
+                const qw = q.w, qx = q.x, qy = q.y, qz = q.z;
+                const wx = w.x, wy = w.y, wz = w.z;
+
+                return {
+                    w: 0.5 * (-qx * wx - qy * wy - qz * wz),
+                    x: 0.5 * ( qw * wx + qy * wz - qz * wy),
+                    y: 0.5 * ( qw * wy - qx * wz + qz * wx),
+                    z: 0.5 * ( qw * wz + qx * wy - qy * wx)
+                };
+            }
+
+            // Numerical integration using classic Runge-Kutta 4th order (RK4)
+            step(dt) {
+                this.simTime += dt;
+
+                // Sub-stepping for ultra-high numerical stability
+                const substeps = 4;
+                const h = dt / substeps;
+
+                for (let s = 0; s < substeps; s++) {
+                    const w0 = this.w.clone();
+                    const q0 = this.q.clone();
+
+                    // --- K1 ---
+                    const dw1 = this.computeDw(w0);
+                    const dq1 = this.computeDq(q0, w0);
+
+                    // --- K2 ---
+                    const w_mid1 = new THREE.Vector3().addVectors(w0, dw1.clone().multiplyScalar(0.5 * h));
+                    const q_mid1 = new THREE.Quaternion(
+                        q0.x + dq1.x * 0.5 * h,
+                        q0.y + dq1.y * 0.5 * h,
+                        q0.z + dq1.z * 0.5 * h,
+                        q0.w + dq1.w * 0.5 * h
+                    ).normalize();
+                    const dw2 = this.computeDw(w_mid1);
+                    const dq2 = this.computeDq(q_mid1, w_mid1);
+
+                    // --- K3 ---
+                    const w_mid2 = new THREE.Vector3().addVectors(w0, dw2.clone().multiplyScalar(0.5 * h));
+                    const q_mid2 = new THREE.Quaternion(
+                        q0.x + dq2.x * 0.5 * h,
+                        q0.y + dq2.y * 0.5 * h,
+                        q0.z + dq2.z * 0.5 * h,
+                        q0.w + dq2.w * 0.5 * h
+                    ).normalize();
+                    const dw3 = this.computeDw(w_mid2);
+                    const dq3 = this.computeDq(q_mid2, w_mid2);
+
+                    // --- K4 ---
+                    const w_end = new THREE.Vector3().addVectors(w0, dw3.clone().multiplyScalar(h));
+                    const q_end = new THREE.Quaternion(
+                        q0.x + dq3.x * h,
+                        q0.y + dq3.y * h,
+                        q0.z + dq3.z * h,
+                        q0.w + dq3.w * h
+                    ).normalize();
+                    const dw4 = this.computeDw(w_end);
+                    const dq4 = this.computeDq(q_end, w_end);
+
+                    // RK4 combination for w
+                    this.w.x += (h / 6.0) * (dw1.x + 2*dw2.x + 2*dw3.x + dw4.x);
+                    this.w.y += (h / 6.0) * (dw1.y + 2*dw2.y + 2*dw3.y + dw4.y);
+                    this.w.z += (h / 6.0) * (dw1.z + 2*dw2.z + 2*dw3.z + dw4.z);
+
+                    // RK4 combination for q
+                    this.q.w += (h / 6.0) * (dq1.w + 2*dq2.w + 2*dq3.w + dq4.w);
+                    this.q.x += (h / 6.0) * (dq1.x + 2*dq2.x + 2*dq3.x + dq4.x);
+                    this.q.y += (h / 6.0) * (dq1.y + 2*dq2.y + 2*dq3.y + dq4.y);
+                    this.q.z += (h / 6.0) * (dq1.z + 2*dq2.z + 2*dq3.z + dq4.z);
+                    this.q.normalize();
+                }
+
+                // Translational dynamics (if free fall toss active)
+                if (this.gravityEnabled) {
+                    this.vel.y -= this.g * dt;
+                    this.pos.addScaledVector(this.vel, dt);
+
+                    // Bounce / Reset on floor
+                    if (this.pos.y < 0) {
+                        this.pos.y = 0;
+                        this.vel.y = this.initialState.vel.y;
+                    }
+                } else {
+                    this.pos.set(0, 0, 0);
+                    this.vel.set(0, 0, 0);
+                }
+
+                // Flip detection: check sign reversal of w2
+                const currentSign = Math.sign(this.w.y);
+                if (currentSign !== 0 && this.prevW2Sign !== 0 && currentSign !== this.prevW2Sign) {
+                    this.flipCount++;
+                    if (this.lastFlipTime > 0) {
+                        this.halfPeriod = this.simTime - this.lastFlipTime;
+                    }
+                    this.lastFlipTime = this.simTime;
+                    this.prevW2Sign = currentSign;
+                }
+            }
+
+            reset() {
+                this.q.set(0, 0, 0, 1);
+                this.w.copy(this.initialState.w);
+                this.pos.copy(this.initialState.pos);
+                this.vel.copy(this.initialState.vel);
+                this.flipCount = 0;
+                this.lastFlipTime = 0;
+                this.halfPeriod = null;
+                this.simTime = 0;
+                this.prevW2Sign = Math.sign(this.w.y) || 1;
+            }
+        }
+
+        // --- 2. Three.js Scene, Camera, Lighting & Mesh Generators ---
+        let scene, camera, renderer, controls;
+        let physics = new RigidBodyPhysics();
+        let currentMeshGroup = null;
+        let trailLine = null;
+        const trailPoints = [];
+        const maxTrailPoints = 260;
+
+        // Visual helper objects
+        let arrowOmega, arrowL, axesHelperGroup;
+        let isPaused = false;
+        let timeScale = 1.0;
+        let activeModelName = 'tbar';
+        let cameraTrackMode = 'follow';
+
+        // Oscilloscope History Buffer
+        const historyLength = 200;
+        const wHistory = {
+            w1: new Array(historyLength).fill(0),
+            w2: new Array(historyLength).fill(0),
+            w3: new Array(historyLength).fill(0)
+        };
+
+        function initGraphics() {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x030712);
+            scene.fog = new THREE.FogExp2(0x030712, 0.035);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            camera.position.set(0, 2.5, 6.5);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 25;
+            controls.minDistance = 1.5;
+
+            // Ambient & Directional Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight1.position.set(5, 10, 7);
+            dirLight1.castShadow = true;
+            dirLight1.shadow.mapSize.width = 2048;
+            dirLight1.shadow.mapSize.height = 2048;
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.4);
+            dirLight2.position.set(-8, -4, -5);
+            scene.add(dirLight2);
+
+            // Atmospheric Grid Floor
+            const grid = new THREE.GridHelper(30, 30, 0x1e293b, 0x0f172a);
+            grid.position.y = -2;
+            scene.add(grid);
+
+            // Create Vectors & Helpers
+            setupHelperVectors();
+
+            // Setup Trail geometry
+            const trailGeometry = new THREE.BufferGeometry();
+            const trailMaterial = new THREE.LineBasicMaterial({
+                color: 0xf59e0b,
+                transparent: true,
+                opacity: 0.75,
+                linewidth: 2
+            });
+            trailLine = new THREE.Line(trailGeometry, trailMaterial);
+            scene.add(trailLine);
+
+            // Load initial geometry model
+            build3DModel('tbar');
+
+            // Handle Resize
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // Helper vectors for visualization
+        function setupHelperVectors() {
+            // Angular velocity arrow (yellow)
+            arrowOmega = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 1.8, 0xfacc15, 0.25, 0.15);
+            scene.add(arrowOmega);
+
+            // Angular momentum arrow (cyan - space fixed direction)
+            arrowL = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 2.2, 0x38bdf8, 0.3, 0.18);
+            scene.add(arrowL);
+
+            // Body Coordinate Frame Arrows
+            axesHelperGroup = new THREE.Group();
+            const xA = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.5, 0xef4444, 0.2, 0.1);
+            const yA = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 1.5, 0x10b981, 0.2, 0.1);
+            const zA = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 1.5, 0x3b82f6, 0.2, 0.1);
+            axesHelperGroup.add(xA, yA, zA);
+            scene.add(axesHelperGroup);
+        }
+
+        // Procedural 3D Models
+        function build3DModel(type) {
+            if (currentMeshGroup) {
+                scene.remove(currentMeshGroup);
+            }
+            activeModelName = type;
+            currentMeshGroup = new THREE.Group();
+
+            if (type === 'tbar') {
+                // Classic Dzhanibekov Cosmonaut Winged Nut / T-Bar
+                // Axis 1: X (Shaft), Axis 2: Y (Intermediate - Wing), Axis 3: Z (Long perpendicular)
+                const metalMat = new THREE.MeshStandardMaterial({
+                    color: 0x94a3b8,
+                    metalness: 0.85,
+                    roughness: 0.25
+                });
+                const brassMat = new THREE.MeshStandardMaterial({
+                    color: 0xd97706,
+                    metalness: 0.7,
+                    roughness: 0.3
+                });
+                const wingMatA = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8, // Cyan indicator
+                    roughness: 0.3
+                });
+                const wingMatB = new THREE.MeshStandardMaterial({
+                    color: 0xf43f5e, // Rose indicator
+                    roughness: 0.3
+                });
+
+                // Central Hex Nut
+                const nutGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.5, 6);
+                const nutMesh = new THREE.Mesh(nutGeo, brassMat);
+                nutMesh.castShadow = true;
+                currentMeshGroup.add(nutMesh);
+
+                // Long central rod along Y-axis (Spin Axis 2)
+                const rodGeo = new THREE.CylinderGeometry(0.1, 0.1, 1.8, 16);
+                const rodMesh = new THREE.Mesh(rodGeo, metalMat);
+                rodMesh.castShadow = true;
+                currentMeshGroup.add(rodMesh);
+
+                // Asymmetric Cross Wing along X-axis
+                const wingGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.4, 16);
+                const wingMesh = new THREE.Mesh(wingGeo, metalMat);
+                wingMesh.rotation.z = Math.PI / 2;
+                wingMesh.position.y = 0.6;
+                wingMesh.castShadow = true;
+                currentMeshGroup.add(wingMesh);
+
+                // Distinct colored tip spheres so the 180° flip is blatantly obvious
+                const tipGeo = new THREE.SphereGeometry(0.18, 16, 16);
+                const tipA = new THREE.Mesh(tipGeo, wingMatA);
+                tipA.position.set(0.7, 0.6, 0);
+                const tipB = new THREE.Mesh(tipGeo, wingMatB);
+                tipB.position.set(-0.7, 0.6, 0);
+                currentMeshGroup.add(tipA, tipB);
+
+                // Small counterweight along Z to establish distinctly different I1, I2, I3
+                const finGeo = new THREE.BoxGeometry(0.08, 0.4, 0.7);
+                const finMesh = new THREE.Mesh(finGeo, brassMat);
+                finMesh.position.set(0, -0.4, 0.25);
+                currentMeshGroup.add(finMesh);
+
+            } else if (type === 'racket') {
+                // Tennis Racket Model:
+                // Axis 1: Normal to racket head (through strings)
+                // Axis 2: Handle longitudinal axis (Intermediate)
+                // Axis 3: Transverse axis along the racket head width
+                const frameMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e293b,
+                    roughness: 0.4
+                });
+                const gripMat = new THREE.MeshStandardMaterial({
+                    color: 0xe2e8f0,
+                    roughness: 0.8
+                });
+                const stringFrontMat = new THREE.MeshStandardMaterial({
+                    color: 0xef4444, // Red face
+                    side: THREE.DoubleSide
+                });
+                const stringBackMat = new THREE.MeshStandardMaterial({
+                    color: 0x3b82f6, // Blue face
+                    side: THREE.DoubleSide
+                });
+
+                // Handle (along Y)
+                const handleGeo = new THREE.CylinderGeometry(0.08, 0.09, 1.6, 8);
+                const handleMesh = new THREE.Mesh(handleGeo, gripMat);
+                handleMesh.position.y = -0.7;
+                currentMeshGroup.add(handleMesh);
+
+                // Throat
+                const throatGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.5, 8);
+                const throatMesh = new THREE.Mesh(throatGeo, frameMat);
+                throatMesh.position.y = 0.25;
+                currentMeshGroup.add(throatMesh);
+
+                // Head Rim (Torus stretched into oval)
+                const rimGeo = new THREE.TorusGeometry(0.7, 0.06, 12, 32);
+                const rimMesh = new THREE.Mesh(rimGeo, frameMat);
+                rimMesh.scale.set(0.85, 1.25, 1);
+                rimMesh.position.y = 1.2;
+                currentMeshGroup.add(rimMesh);
+
+                // Strings / Face plane (Dual color faces to show twist)
+                const stringGeo = new THREE.CircleGeometry(0.62, 32);
+                const stringsFront = new THREE.Mesh(stringGeo, stringFrontMat);
+                stringsFront.scale.set(0.85, 1.25, 1);
+                stringsFront.position.set(0, 1.2, 0.01);
+
+                const stringsBack = new THREE.Mesh(stringGeo, stringBackMat);
+                stringsBack.scale.set(0.85, 1.25, 1);
+                stringsBack.rotation.y = Math.PI;
+                stringsBack.position.set(0, 1.2, -0.01);
+
+                currentMeshGroup.add(stringsFront, stringsBack);
+
+            } else if (type === 'block') {
+                // Asymmetric Rectangular Cuboid with labeled colored faces
+                // Dimensions: Lx = 0.9 (I1), Ly = 1.6 (I2), Lz = 2.4 (I3)
+                const materials = [
+                    new THREE.MeshStandardMaterial({ color: 0xef4444 }), // +X (Red)
+                    new THREE.MeshStandardMaterial({ color: 0x991b1b }), // -X
+                    new THREE.MeshStandardMaterial({ color: 0x10b981 }), // +Y (Green)
+                    new THREE.MeshStandardMaterial({ color: 0x065f46 }), // -Y
+                    new THREE.MeshStandardMaterial({ color: 0x3b82f6 }), // +Z (Blue)
+                    new THREE.MeshStandardMaterial({ color: 0x1e40af })  // -Z
+                ];
+                const blockGeo = new THREE.BoxGeometry(0.8, 1.4, 2.0);
+                const blockMesh = new THREE.Mesh(blockGeo, materials);
+                blockMesh.castShadow = true;
+                currentMeshGroup.add(blockMesh);
+            }
+
+            scene.add(currentMeshGroup);
+            trailPoints.length = 0; // Clear trail
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        // --- 3. Main Animation & Physics Loop ---
+        let lastTimestamp = performance.now();
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+
+            const dtRaw = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+            const dt = Math.min(dtRaw, 0.05) * timeScale;
+
+            if (!isPaused && dt > 0) {
+                physics.step(dt);
+
+                // Update real-time chart data
+                wHistory.w1.push(physics.w.x);
+                wHistory.w2.push(physics.w.y);
+                wHistory.w3.push(physics.w.z);
+                wHistory.w1.shift();
+                wHistory.w2.shift();
+                wHistory.w3.shift();
+                drawOscilloscope();
+            }
+
+            // Sync 3D Mesh with Physics State
+            if (currentMeshGroup) {
+                currentMeshGroup.quaternion.copy(physics.q);
+                currentMeshGroup.position.copy(physics.pos);
+
+                // Update attached body axes helper
+                if (axesHelperGroup) {
+                    axesHelperGroup.quaternion.copy(physics.q);
+                    axesHelperGroup.position.copy(physics.pos);
+                }
+
+                // Update Motion Trail
+                if (document.getElementById('check-trail').checked) {
+                    const tipLocal = new THREE.Vector3(0, 1.2, 0); // Tip of object
+                    const tipWorld = tipLocal.applyQuaternion(physics.q).add(physics.pos);
+                    trailPoints.push(tipWorld);
+                    if (trailPoints.length > maxTrailPoints) {
+                        trailPoints.shift();
+                    }
+                    trailLine.geometry.setFromPoints(trailPoints);
+                    trailLine.visible = true;
+                } else {
+                    trailLine.visible = false;
+                }
+            }
+
+            // Sync Angular Velocity Vector (Omega) in Spatial frame
+            const omegaSpace = physics.w.clone().applyQuaternion(physics.q);
+            const omegaLen = omegaSpace.length();
+            if (omegaLen > 0.001) {
+                arrowOmega.setDirection(omegaSpace.clone().normalize());
+                arrowOmega.setLength(Math.min(omegaLen * 0.35, 3.5), 0.25, 0.12);
+                arrowOmega.position.copy(physics.pos);
+                arrowOmega.visible = document.getElementById('check-omega').checked;
+            }
+
+            // Sync Angular Momentum Vector (L) in Spatial Frame (Conserved direction!)
+            const L_space = physics.getAngularMomentumSpace();
+            const L_len = L_space.length();
+            if (L_len > 0.001) {
+                arrowL.setDirection(L_space.clone().normalize());
+                arrowL.setLength(Math.min(L_len * 0.25, 4.0), 0.3, 0.15);
+                arrowL.position.copy(physics.pos);
+                arrowL.visible = document.getElementById('check-l').checked;
+            }
+
+            // Camera Tracking mode
+            if (physics.gravityEnabled) {
+                if (cameraTrackMode === 'follow') {
+                    controls.target.copy(physics.pos);
+                } else {
+                    controls.target.set(0, 2, 0);
+                }
+            } else {
+                controls.target.set(0, 0, 0);
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+
+            // Update UI Telemetry
+            updateTelemetry();
+        }
+
+        // Update Text Telemetry Readouts
+        function updateTelemetry() {
+            document.getElementById('flip-count').textContent = physics.flipCount;
+            document.getElementById('flip-period').textContent = physics.halfPeriod ? physics.halfPeriod.toFixed(2) + ' s' : '-- s';
+            document.getElementById('energy-disp').textContent = physics.getRotationalEnergy().toFixed(3) + ' J';
+            document.getElementById('momentum-disp').textContent = physics.getAngularMomentumBody().length().toFixed(3) + ' N·m·s';
+
+            // Determine which axis is dominant and show stability status
+            const wx = Math.abs(physics.w.x);
+            const wy = Math.abs(physics.w.y);
+            const wz = Math.abs(physics.w.z);
+            const tag = document.getElementById('stability-tag');
+
+            if (wy > wx && wy > wz) {
+                tag.textContent = "中主軸不穩定 (Unstable Dzhanibekov)";
+                tag.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+            } else if (wx > wy && wx > wz) {
+                tag.textContent = "最小慣量主軸 (Stable Min Axis)";
+                tag.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            } else {
+                tag.textContent = "最大慣量主軸 (Stable Max Axis)";
+                tag.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40";
+            }
+        }
+
+        // Draw Oscilloscope Canvas Chart
+        function drawOscilloscope() {
+            const canvas = document.getElementById('graph-canvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth;
+            const h = canvas.height = canvas.clientHeight;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Zero line
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
+
+            // Find maximum absolute value for auto-scaling
+            let maxVal = 7.0;
+            for (let i = 0; i < historyLength; i++) {
+                maxVal = Math.max(maxVal, Math.abs(wHistory.w1[i]), Math.abs(wHistory.w2[i]), Math.abs(wHistory.w3[i]));
+            }
+
+            const drawSeries = (data, color) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let i = 0; i < data.length; i++) {
+                    const x = (i / (data.length - 1)) * w;
+                    const y = h / 2 - (data[i] / maxVal) * (h * 0.45);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            };
+
+            drawSeries(wHistory.w1, '#f87171'); // red
+            drawSeries(wHistory.w2, '#34d399'); // emerald
+            drawSeries(wHistory.w3, '#60a5fa'); // blue
+        }
+
+        // --- 4. User Interaction & Control Bindings ---
+        function setupEventListeners() {
+            // Play / Pause
+            const btnPlay = document.getElementById('btn-play');
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+
+            btnPlay.addEventListener('click', () => {
+                isPaused = !isPaused;
+                if (isPaused) {
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                } else {
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                }
+            });
+
+            // Reset
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                physics.reset();
+                trailPoints.length = 0;
+            });
+
+            // Inject perturbation
+            document.getElementById('btn-perturb').addEventListener('click', () => {
+                physics.w.x += (Math.random() - 0.5) * 0.6;
+                physics.w.z += (Math.random() - 0.5) * 0.6;
+            });
+
+            // Time scale
+            const speedSlider = document.getElementById('time-scale');
+            const speedVal = document.getElementById('speed-val');
+            speedSlider.addEventListener('input', (e) => {
+                timeScale = parseFloat(e.target.value);
+                speedVal.textContent = timeScale.toFixed(1) + 'x';
+            });
+
+            // Presets
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.getAttribute('data-preset');
+                    applyPreset(preset);
+                });
+            });
+
+            // Model Switchers
+            const btnTbar = document.getElementById('model-tbar');
+            const btnRacket = document.getElementById('model-racket');
+            const btnBlock = document.getElementById('model-block');
+
+            function updateModelButtons(active) {
+                [btnTbar, btnRacket, btnBlock].forEach(b => {
+                    b.className = 'flex-1 py-1.5 rounded bg-slate-800 text-slate-300 font-medium hover:bg-slate-700';
+                });
+                active.className = 'flex-1 py-1.5 rounded bg-blue-600 text-white font-medium border border-blue-500';
+            }
+
+            btnTbar.addEventListener('click', () => {
+                updateModelButtons(btnTbar);
+                build3DModel('tbar');
+            });
+            btnRacket.addEventListener('click', () => {
+                updateModelButtons(btnRacket);
+                build3DModel('racket');
+            });
+            btnBlock.addEventListener('click', () => {
+                updateModelButtons(btnBlock);
+                build3DModel('block');
+            });
+
+            // Free Fall Toss Controls
+            const toggleGravity = document.getElementById('toggle-gravity');
+            const tossControls = document.getElementById('toss-controls');
+            toggleGravity.addEventListener('change', (e) => {
+                physics.gravityEnabled = e.target.checked;
+                if (physics.gravityEnabled) {
+                    tossControls.classList.remove('hidden');
+                    physics.pos.set(0, 0, 0);
+                    physics.vel.set(0, parseFloat(document.getElementById('slider-vy').value), 0);
+                } else {
+                    tossControls.classList.add('hidden');
+                    physics.pos.set(0, 0, 0);
+                    physics.vel.set(0, 0, 0);
+                }
+            });
+
+            document.getElementById('slider-vy').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                document.getElementById('vy-val').textContent = val.toFixed(1) + ' m/s';
+                physics.initialState.vel.y = val;
+                if (physics.gravityEnabled) physics.vel.y = val;
+            });
+
+            document.getElementById('camera-track-mode').addEventListener('change', (e) => {
+                cameraTrackMode = e.target.value;
+            });
+
+            // Inertia Sliders
+            const i1Slider = document.getElementById('slider-i1');
+            const i2Slider = document.getElementById('slider-i2');
+            const i3Slider = document.getElementById('slider-i3');
+
+            function syncInertiaSliders() {
+                const i1 = parseFloat(i1Slider.value);
+                const i2 = parseFloat(i2Slider.value);
+                const i3 = parseFloat(i3Slider.value);
+
+                document.getElementById('i1-val').textContent = i1.toFixed(1);
+                document.getElementById('i2-val').textContent = i2.toFixed(1);
+                document.getElementById('i3-val').textContent = i3.toFixed(1);
+
+                physics.setInertia(i1, i2, i3);
+            }
+
+            i1Slider.addEventListener('input', syncInertiaSliders);
+            i2Slider.addEventListener('input', syncInertiaSliders);
+            i3Slider.addEventListener('input', syncInertiaSliders);
+
+            // Angular velocity sliders
+            const w1Slider = document.getElementById('slider-w1');
+            const w2Slider = document.getElementById('slider-w2');
+            const w3Slider = document.getElementById('slider-w3');
+
+            function syncOmegaSliders() {
+                const w1 = parseFloat(w1Slider.value);
+                const w2 = parseFloat(w2Slider.value);
+                const w3 = parseFloat(w3Slider.value);
+
+                document.getElementById('w1-val').textContent = w1.toFixed(2);
+                document.getElementById('w2-val').textContent = w2.toFixed(2);
+                document.getElementById('w3-val').textContent = w3.toFixed(2);
+
+                physics.setAngularVelocity(w1, w2, w3);
+                physics.initialState.w.set(w1, w2, w3);
+            }
+
+            w1Slider.addEventListener('input', syncOmegaSliders);
+            w2Slider.addEventListener('input', syncOmegaSliders);
+            w3Slider.addEventListener('input', syncOmegaSliders);
+
+            // Toggles
+            document.getElementById('check-axes').addEventListener('change', (e) => {
+                axesHelperGroup.visible = e.target.checked;
+            });
+        }
+
+        // Preset Configurations
+        function applyPreset(preset) {
+            physics.reset();
+            trailPoints.length = 0;
+
+            if (preset === 'dzhanibekov') {
+                // Classic intermediate axis flip
+                setSliders({ i1: 1.0, i2: 2.2, i3: 3.5, w1: 0.05, w2: 6.0, w3: 0.0 });
+                document.getElementById('model-tbar').click();
+            } else if (preset === 'racket') {
+                // Tennis racket theorem flip
+                setSliders({ i1: 0.8, i2: 2.0, i3: 4.0, w1: 0.04, w2: 5.5, w3: 0.0 });
+                document.getElementById('model-racket').click();
+                // Turn on free fall toss to mimic tossing a real racket into the air!
+                const grav = document.getElementById('toggle-gravity');
+                if (!grav.checked) {
+                    grav.checked = true;
+                    grav.dispatchEvent(new Event('change'));
+                }
+            } else if (preset === 'stable-min') {
+                // Stable rotation about minimum moment of inertia axis (Axis 1)
+                setSliders({ i1: 1.0, i2: 2.5, i3: 4.0, w1: 7.0, w2: 0.1, w3: 0.1 });
+            } else if (preset === 'stable-max') {
+                // Stable rotation about maximum moment of inertia axis (Axis 3)
+                setSliders({ i1: 1.0, i2: 2.5, i3: 4.0, w1: 0.1, w2: 0.1, w3: 7.0 });
+            }
+        }
+
+        function setSliders(p) {
+            document.getElementById('slider-i1').value = p.i1;
+            document.getElementById('slider-i2').value = p.i2;
+            document.getElementById('slider-i3').value = p.i3;
+            document.getElementById('i1-val').textContent = p.i1.toFixed(1);
+            document.getElementById('i2-val').textContent = p.i2.toFixed(1);
+            document.getElementById('i3-val').textContent = p.i3.toFixed(1);
+
+            document.getElementById('slider-w1').value = p.w1;
+            document.getElementById('slider-w2').value = p.w2;
+            document.getElementById('slider-w3').value = p.w3;
+            document.getElementById('w1-val').textContent = p.w1.toFixed(2);
+            document.getElementById('w2-val').textContent = p.w2.toFixed(2);
+            document.getElementById('w3-val').textContent = p.w3.toFixed(2);
+
+            physics.setInertia(p.i1, p.i2, p.i3);
+            physics.setAngularVelocity(p.w1, p.w2, p.w3);
+            physics.initialState.w.set(p.w1, p.w2, p.w3);
+        }
+
+        // Initialize Everything on Window Load
+        window.onload = function () {
+            initGraphics();
+            setupEventListeners();
+            animate(performance.now());
+        };
+    </script>
+
+</body></html>
+
