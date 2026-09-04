@@ -2,9 +2,12 @@ import numpy as np
 
 
 def quaternion_to_rotation_matrix(q):
-    """Convert quaternion [w, x, y, z] to a 3x3 rotation matrix."""
+    """Convert quaternion [w, x, y, z] to a body-to-lab rotation matrix."""
     q = np.asarray(q, dtype=float)
-    q = q / np.linalg.norm(q)
+    norm = np.linalg.norm(q)
+    if norm == 0:
+        raise ValueError("Quaternion norm is zero.")
+    q = q / norm
     w, x, y, z = q
     return np.array([
         [1 - 2*(y*y + z*z), 2*(x*y - z*w),     2*(x*z + y*w)],
@@ -15,9 +18,11 @@ def quaternion_to_rotation_matrix(q):
 
 def body_axis_history(result, axis=2):
     """Return one body principal axis expressed in the inertial frame over time."""
+    if axis not in (0, 1, 2):
+        raise ValueError("axis must be 0, 1, or 2")
     e = np.eye(3)[:, axis]
     axes = []
-    for q in result.quaternion.T:
+    for q in result.quaternions.T:
         axes.append(quaternion_to_rotation_matrix(q) @ e)
     return np.asarray(axes)
 
@@ -31,15 +36,35 @@ def orientation_angle(result, axis=2):
 
 
 def first_threshold_time(t, y, threshold, direction="above"):
-    y = np.asarray(y)
+    """Return first threshold crossing time using local linear interpolation."""
+    t = np.asarray(t, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if t.ndim != 1 or y.ndim != 1 or t.size != y.size:
+        raise ValueError("t and y must be 1D arrays with equal length")
+
     if direction == "above":
-        mask = y >= threshold
+        crossed = y >= threshold
+    elif direction == "below":
+        crossed = y <= threshold
     else:
-        mask = y <= threshold
-    idx = np.flatnonzero(mask)
+        raise ValueError("direction must be 'above' or 'below'")
+
+    idx = np.flatnonzero(crossed)
     if idx.size == 0:
         return np.nan
-    return float(t[idx[0]])
+
+    i = int(idx[0])
+    if i == 0:
+        return float(t[0])
+
+    y0, y1 = y[i - 1], y[i]
+    t0, t1 = t[i - 1], t[i]
+    if y1 == y0:
+        return float(t1)
+
+    alpha = (threshold - y0) / (y1 - y0)
+    alpha = float(np.clip(alpha, 0.0, 1.0))
+    return float(t0 + alpha * (t1 - t0))
 
 
 def flip_observables(result, axis=2,
@@ -47,7 +72,15 @@ def flip_observables(result, axis=2,
                      flip_start_deg=45.0,
                      flip_end_deg=135.0,
                      full_flip_deg=170.0):
-    """Orientation-based observables for a visible tennis-racket flip."""
+    """Orientation-based observables for a visible tennis-racket flip.
+
+    Thresholds are operational definitions, not universal constants. They should
+    be reported explicitly and may later be adjusted to match the experiment.
+    """
+    thresholds = [onset_angle_deg, flip_start_deg, flip_end_deg, full_flip_deg]
+    if thresholds != sorted(thresholds):
+        raise ValueError("Flip-angle thresholds must be non-decreasing.")
+
     angle = orientation_angle(result, axis=axis)
     deg = np.degrees(angle)
 
@@ -79,11 +112,17 @@ def flip_observables(result, axis=2,
 
 def flight_time_same_height(v0_vertical, g=9.80665):
     """Ideal projectile flight time for launch and landing at the same height."""
-    return 2.0 * float(v0_vertical) / float(g)
+    v0_vertical = float(v0_vertical)
+    g = float(g)
+    if v0_vertical < 0:
+        raise ValueError("v0_vertical must be non-negative")
+    if g <= 0:
+        raise ValueError("g must be positive")
+    return 2.0 * v0_vertical / g
 
 
 def free_fall_visibility(result, v0_vertical, axis=2, g=9.80665, **kwargs):
-    """Compare ideal flight time with orientation-based flip times."""
+    """Compare ideal flight time with orientation-based flip observables."""
     obs = flip_observables(result, axis=axis, **kwargs)
     T = flight_time_same_height(v0_vertical, g=g)
     return {
