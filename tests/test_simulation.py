@@ -42,7 +42,7 @@ class SimulationTests(unittest.TestCase):
         self.assertLess(rel, 1e-7)
 
     def test_orientation_observables_are_ordered_when_detected(self):
-        obs = flip_observables(self.result, axis=2)
+        obs = flip_observables(self.result, axis=1)
         times = [obs["onset_time"], obs["flip_start_time"], obs["flip_end_time"], obs["full_flip_time"]]
         finite = [x for x in times if np.isfinite(x)]
         self.assertEqual(finite, sorted(finite))

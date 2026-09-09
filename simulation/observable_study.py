@@ -10,10 +10,11 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from euler_solver import RigidBody, simulate, theoretical_growth_rate
 from observables import flip_observables, free_fall_visibility
+from research import initial_omega
 
 
 def run_case(body, Omega, epsilon, t_end=8.0, n=8000):
-    w0 = np.array([epsilon, Omega, epsilon], dtype=float)
+    w0 = initial_omega(body, Omega, epsilon)
     t_eval = np.linspace(0.0, t_end, n)
     return simulate(body, w0, (0.0, t_end), t_eval=t_eval, rtol=1e-10, atol=1e-12)
 
@@ -49,7 +50,7 @@ def epsilon_study(out_dir):
 
     for eps in eps_values:
         res = run_case(body, Omega, eps)
-        obs = flip_observables(res, axis=2)
+        obs = flip_observables(res, axis=1)
         rows.append({
             "epsilon": float(eps),
             "onset_time_s": obs["onset_time"],
@@ -141,7 +142,7 @@ def free_fall_study(out_dir):
     rows = []
 
     for v0 in launch_speeds:
-        obs = free_fall_visibility(res, v0_vertical=v0, axis=2)
+        obs = free_fall_visibility(res, v0_vertical=v0, axis=1)
         rows.append({
             "v0_vertical_m_s": float(v0),
             "flight_time_s": obs["flight_time"],
@@ -202,7 +203,7 @@ def free_fall_study(out_dir):
 def orientation_example(out_dir):
     body = RigidBody(1.0, 2.0, 3.0)
     res = run_case(body, Omega=10.0, epsilon=0.01, t_end=3.0, n=5000)
-    obs = flip_observables(res, axis=2)
+    obs = flip_observables(res, axis=1)
 
     plt.figure(figsize=(9, 5))
     plt.plot(res.t, obs["angle_deg"], label="Body-axis orientation angle")
@@ -253,4 +254,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # The historical command now produces isolated, fully traceable v2 runs.
+    from scaling_study import main as research_main
+    research_main()

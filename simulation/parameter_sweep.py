@@ -21,6 +21,7 @@ from euler_solver import (
     RigidBody, simulate, find_flip_time, compute_growth_rate,
     theoretical_growth_rate, theoretical_flip_time
 )
+from research import initial_omega
 
 # --- 全域設定 ---
 plt.rcParams.update({
@@ -52,15 +53,15 @@ def _run_single(I1, I2, I3, Omega, epsilon, perturbation_axes='both', t_max_fact
 
     # 設定初始角速度 (body-frame)
     if perturbation_axes == 'axis1':
-        w0 = np.array([epsilon * Omega, Omega, 0.0])
+        w0 = initial_omega(body, Omega, epsilon, phi=0)
     elif perturbation_axes == 'axis3':
-        w0 = np.array([0.0, Omega, epsilon * Omega])
+        w0 = initial_omega(body, Omega, epsilon, phi=np.pi/2)
     elif perturbation_axes == 'both':
-        w0 = np.array([epsilon * Omega / np.sqrt(2), Omega, epsilon * Omega / np.sqrt(2)])
+        w0 = initial_omega(body, Omega, epsilon, phi=np.pi/4)
     elif isinstance(perturbation_axes, (tuple, list)):
         w0 = np.array([perturbation_axes[0] * Omega, Omega, perturbation_axes[1] * Omega])
     else:
-        w0 = np.array([epsilon * Omega, Omega, epsilon * Omega])
+        raise ValueError('Unknown perturbation direction')
 
     # 估計合理的模擬時間
     lam_th = theoretical_growth_rate(body, Omega)
@@ -227,6 +228,8 @@ def sweep_2_inertia():
     for I2 in I2_vals:
         I3_vals = np.linspace(I2 + 0.2, 5.0, N_grid)
         for I3 in I3_vals:
+            if I3 > I1 + I2:
+                continue
             count += 1
             if count % 20 == 0 or count == 1:
                 print(f"  [{count}/{total}] I2={I2:.2f}, I3={I3:.2f} ...")

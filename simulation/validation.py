@@ -96,13 +96,13 @@ def main():
     # This deliberately tests a case with I1 = I2, for which a simple exact
     # trigonometric solution is available. It is NOT a Jacobi-elliptic-function
     # validation of the fully asymmetric rigid body.
-    sym_body = RigidBody(1.0, 1.0, 3.0)
+    sym_body = RigidBody(1.0, 1.0, 1.5)
     w0_sym = np.array([1.0, 0.0, 5.0])
     res_sym = simulate(sym_body, w0_sym, (0, 5), t_eval=np.linspace(0, 5, 500))
 
     Omega_p = w0_sym[2] * (sym_body.I3 - sym_body.I1) / sym_body.I1
-    w1_ana = w0_sym[0] * np.cos(Omega_p * res_sym.t) + w0_sym[1] * np.sin(Omega_p * res_sym.t)
-    w2_ana = -w0_sym[0] * np.sin(Omega_p * res_sym.t) + w0_sym[1] * np.cos(Omega_p * res_sym.t)
+    w1_ana = w0_sym[0] * np.cos(Omega_p * res_sym.t) - w0_sym[1] * np.sin(Omega_p * res_sym.t)
+    w2_ana = w0_sym[0] * np.sin(Omega_p * res_sym.t) + w0_sym[1] * np.cos(Omega_p * res_sym.t)
     w3_ana = np.full_like(res_sym.t, w0_sym[2])
 
     error_w1 = np.max(np.abs(res_sym.omega[0, :] - w1_ana))
@@ -128,6 +128,8 @@ def main():
 
     print("\nNumerical validation complete. Plots saved to:", out_dir)
     print("These tests validate the numerical implementation only; they do not constitute experimental verification.")
+    if not (E_error_max < 1e-8 and L_error_max < 1e-8 and np.abs(diffs[-1]) < 1e-3 and max_ana_error < 1e-6):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

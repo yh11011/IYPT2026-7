@@ -44,60 +44,36 @@
   let trailLine,trail=[];
   const MAX_TRAIL=500;
 
-  function deriv(w,q){
-    const [I1,I2,I3]=sim.I;
-    const [w1,w2,w3]=w;
-    const dw=[
-      ((I2-I3)/I1)*w2*w3,
-      ((I3-I1)/I2)*w3*w1,
-      ((I1-I2)/I3)*w1*w2
-    ];
-    // q maps body coordinates -> inertial/world coordinates.
-    // Therefore qdot = 1/2 q ⊗ [0, omega_body].
-    const dq=qMul(q,[0,w1,w2,w3]).map(v=>.5*v);
-    return {dw,dq};
+  let physics, importedConfig=null, records=[];
+  let replayIndex=null, replayClock=0, chartDirty=true, lastTrailKey='', eventSignature='';
+  function syncLive(){
+    sim.w=physics.w;sim.q=physics.q;sim.t=physics.t;
+    sim.flips=physics.events.length;sim.firstFlip=physics.first[3];
   }
-
-  function addState(base,k,s){
-    return base.map((v,i)=>v+s*k[i]);
+  function seek(index){
+    sim.paused=true;sim.accumulator=0;
+    replayIndex=clamp(index,0,records.length-1);replayClock=records[replayIndex][0];
+    displayRecord();chartDirty=true;renderMetrics();
   }
-
+  function displayRecord(){
+    const row=records[replayIndex];
+    sim.t=row[0];sim.w=row.slice(1,4);sim.q=row.slice(4,8);
+    sim.flips=physics.events.filter(t=>t<=sim.t+1e-12).length;
+    sim.firstFlip=physics.first[3]!==null && physics.first[3]<=sim.t+1e-12?physics.first[3]:null;
+  }
   function stepRK4(h){
-    const w0=sim.w.slice(), q0=sim.q.slice();
-    const k1=deriv(w0,q0);
-    const k2=deriv(addState(w0,k1.dw,h/2), qNorm(addState(q0,k1.dq,h/2)));
-    const k3=deriv(addState(w0,k2.dw,h/2), qNorm(addState(q0,k2.dq,h/2)));
-    const k4=deriv(addState(w0,k3.dw,h), qNorm(addState(q0,k3.dq,h)));
-    for(let i=0;i<3;i++) sim.w[i]=w0[i]+h*(k1.dw[i]+2*k2.dw[i]+2*k3.dw[i]+k4.dw[i])/6;
-    const qn=[];
-    for(let i=0;i<4;i++) qn[i]=q0[i]+h*(k1.dq[i]+2*k2.dq[i]+2*k3.dq[i]+k4.dq[i])/6;
-    sim.q=qNorm(qn);
-    sim.t+=h;
-    detectAttitudeFlip();
+    RigidPhysics.step(physics,h);
+    syncLive();
+    if(sim.t-records[records.length-1][0]>=physics.config.sample_dt-1e-12 || sim.t>=physics.config.duration-1e-12){
+      records.push(RigidPhysics.sample(physics));chartDirty=true;
+    }
   }
 
   function energy(){ const [a,b,c]=sim.I,[x,y,z]=sim.w; return .5*(a*x*x+b*y*y+c*z*z); }
   function Lbody(){ return sim.I.map((I,i)=>I*sim.w[i]); }
 
-  function detectAttitudeFlip(){
-    // Pose-based quantity: cosine between the selected body principal axis and
-    // the conserved inertial angular momentum direction.
-    const axis=[0,0,0]; axis[sim.mainAxis]=1;
-    const axisWorld=qRot(sim.q,axis);
-    const Lhat=scale3(sim.initialLworld,1/(norm3(sim.initialLworld)||1));
-    const c=dot3(axisWorld,Lhat);
-    // Hysteresis avoids counting numerical chatter at the separatrix.
-    const hi=.45;
-    if(sim.attitudeState>=0 && c<-hi){
-      sim.attitudeState=-1; sim.flips++;
-      if(sim.firstFlip===null) sim.firstFlip=sim.t;
-    } else if(sim.attitudeState<=0 && c>hi){
-      sim.attitudeState=1; sim.flips++;
-      if(sim.firstFlip===null) sim.firstFlip=sim.t;
-    }
-  }
-
   function applyPreset(key){
+    importedConfig=null;
     sim.preset=key;
     const p=presets[key];
     sim.mass=p.mass; sim.dims=p.dims.slice();
@@ -113,8 +89,23 @@
     sim.w=[0,0,0];
     sim.w[sim.mainAxis]=sim.Omega;
     const p1=(sim.mainAxis+1)%3, p2=(sim.mainAxis+2)%3;
-    sim.w[p1]=sim.Omega*sim.epsilon;
-    sim.w[p2]=sim.Omega*sim.epsilon*.63;
+    const others=[0,1,2].filter(i=>i!==sim.mainAxis);
+    const a=(sim.I[2]-sim.I[1])/sim.I[0],b=(sim.I[1]-sim.I[0])/sim.I[2];
+    const phi=sim.mainAxis===1?Math.atan2(-Math.sign(sim.Omega)*Math.sqrt(b),Math.sqrt(a)):0;
+    sim.w[others[0]]=sim.Omega*sim.epsilon*Math.cos(phi);
+    sim.w[others[1]]=sim.Omega*sim.epsilon*Math.sin(phi);
+    physics=RigidPhysics.create(importedConfig || {version:2,moments:sim.I.slice(),omega0:sim.w.slice(),q0:sim.q.slice(),axis:sim.mainAxis,
+      duration:10,sample_dt:1/240,rtol:1e-10,atol:1e-12,fixed_h:1/1440,thresholds_deg:[15,45,135,170]});
+    sim.I=physics.config.moments.slice();sim.mainAxis=physics.config.axis;
+    sim.w=physics.w;sim.q=physics.q;sim.fixedH=physics.config.fixed_h;
+    records=[RigidPhysics.sample(physics)];
+    replayIndex=null;replayClock=0;chartDirty=true;lastTrailKey='';eventSignature='';
+    sim.paused=false;
+    fillResearchForm();
+    $('stepReadout').textContent='h = '+sim.fixedH.toPrecision(4)+' s';
+    document.querySelectorAll('#omega,#epsilon,[data-axis],#preset').forEach(el=>el.disabled=!!importedConfig);
+    $('mass').textContent=importedConfig?'研究設定（示意形狀）':sim.mass.toFixed(3)+' kg';
+    $('dims').textContent=importedConfig?'由設定指定慣量；形狀不代表質量分布':sim.dims.map(v=>(v*1000).toFixed(1)).join(' × ')+' mm';
     sim.initialEnergy=energy();
     const L0=Lbody();
     sim.initialLworld=qRot(sim.q,L0);
@@ -200,9 +191,15 @@
     if(Ln>1e-9){ LArrow.setDirection(new THREE.Vector3(...sim.initialLworld).normalize()); LArrow.setLength(1.85,.18,.1); }
 
     if(sim.showTrail){
-      const markerBody=[.7,.45,.25]; const p=qRot(sim.q,markerBody);
-      trail.push(new THREE.Vector3(...p)); if(trail.length>MAX_TRAIL) trail.shift();
-      trailLine.geometry.setFromPoints(trail); trailLine.visible=true;
+      const end=replayIndex===null?records.length-1:replayIndex;
+      const key=end+':'+records.length;
+      if(key!==lastTrailKey){
+        const [a,b,c]=sim.dims,s=1.8/Math.max(a,b,c);
+        const markerBody=[a*s*.34,b*s*.34,c*s*.66+.08];
+        trail=records.slice(Math.max(0,end-MAX_TRAIL+1),end+1).map(row=>new THREE.Vector3(...qRot(row.slice(4,8),markerBody)));
+        trailLine.geometry.setFromPoints(trail);lastTrailKey=key;
+      }
+      trailLine.visible=true;
     } else trailLine.visible=false;
   }
 
@@ -220,9 +217,109 @@
     $('dirMetric').textContent=ang.toFixed(4)+'°';
     $('omegaReadout').textContent=sim.w.map(v=>v.toFixed(3)).join(', ');
     $('inertiaReadout').textContent=sim.I.map(v=>v.toExponential(3)).join(', ');
+    const degenerate=sim.I[0]===sim.I[1]||sim.I[1]===sim.I[2];
     const stable=sim.mainAxis!==1;
-    $('stability').textContent=stable?'線性穩定':'中主軸不穩定';
+    $('stability').textContent=degenerate?'對稱極限':(stable?'線性穩定':'中主軸不穩定');
     $('stability').className='value '+(stable?'status-good':'status-warn');
+    $('timeline').max=records.length-1;
+    $('timeline').value=replayIndex===null?records.length-1:replayIndex;
+    $('replayTime').textContent=sim.t.toFixed(3)+' / '+physics.t.toFixed(3)+' s';
+    const finished=physics.t>=physics.config.duration-1e-12;
+    $('playbackStatus').textContent=replayIndex!==null?(sim.paused?'回放已暫停':'回放中'):(finished?'觀察完成':(sim.paused?'計算已暫停':'即時計算'));
+    $('pause').textContent=sim.paused?'播放':(finished&&replayIndex===null?'重播':'暫停');
+    $('stepBack').disabled=sim.t<=0;
+    $('stepForward').disabled=replayIndex===null||replayIndex>=records.length-1;
+    renderEventList();
+  }
+
+  function readResearchFields(){
+    const number=id=>$(id).value.trim()===''?NaN:Number($(id).value);
+    return {moments:[1,2,3].map(i=>number('moment'+i)),omega:number('researchOmega'),epsilon:number('researchEpsilon'),
+      phi:number('researchPhi'),duration:number('researchDuration'),axis:Number($('researchAxis').value)};
+  }
+
+  function fillResearchForm(){
+    const c=physics.config,w=c.omega0,omega=w[c.axis],others=[0,1,2].filter(i=>i!==c.axis);
+    c.moments.forEach((v,i)=>$('moment'+(i+1)).value=String(v));
+    $('researchAxis').value=c.axis;
+    $('researchOmega').value=omega;
+    $('researchEpsilon').value=omega?Math.hypot(w[others[0]],w[others[1]])/Math.abs(omega):0;
+    $('researchPhi').value=omega?Math.atan2(w[others[1]]/omega,w[others[0]]/omega)*180/Math.PI:0;
+    $('researchDuration').value=c.duration;
+    $('parameterStatus').textContent=omega===0&&Math.hypot(...w)>0?'此初態的主軸分量為零；套用相對擾動參數會重新建立角速度。':'目前欄位對應已載入設定。修改後需按套用。';
+    $('parameterStatus').classList.remove('status-bad');
+    $('initialReadout').textContent='ω₀ = ['+w.map(v=>v.toPrecision(5)).join(', ')+'] rad/s；q₀ = ['+c.q0.join(', ')+']';
+    const [a,b,d]=c.moments,kappa=Math.sqrt((b-a)*(d-b)/(a*d));
+    $('lambdaReadout').textContent=c.axis===1?'中間軸線性預測：κ = '+kappa.toPrecision(4)+'，λ = '+(Math.abs(omega)*kappa).toPrecision(4)+' s⁻¹（小擾動近似）':'λ 不適用：目前選擇最小／最大慣量軸。';
+    document.querySelectorAll('[data-axis]').forEach(el=>el.classList.toggle('active',Number(el.dataset.axis)===c.axis));
+  }
+
+  function applyResearch(event){
+    event.preventDefault();
+    try{
+      const candidate=ResearchControls.configFromFields(physics.config,readResearchFields());
+      RigidPhysics.create(candidate);
+      importedConfig=candidate;reset();
+      $('configStatus').textContent='自訂研究設定：顯示形狀僅為姿態示意。';
+    }catch(error){
+      $('parameterStatus').textContent=error.message.includes('moments')?'慣量需符合 0 < I₁ ≤ I₂ ≤ I₃ ≤ I₁ + I₂。':error.message;
+      $('parameterStatus').classList.add('status-bad');
+    }
+  }
+
+  function renderEventList(){
+    const signature=physics.first.join(',');
+    if(signature===eventSignature)return;
+    eventSignature=signature;$('eventList').replaceChildren();
+    ['Onset','快速翻轉開始','快速翻轉結束','完整翻轉'].forEach((label,i)=>{
+      const time=physics.first[i],button=document.createElement('button');
+      button.className='btn';button.disabled=time===null;
+      button.textContent=label+' '+(time===null?'未觀察':time.toFixed(3)+' s');
+      button.onclick=()=>seek(ResearchControls.nearestIndex(records,time));
+      $('eventList').appendChild(button);
+    });
+  }
+
+  function chartContext(id){
+    const c=$(id),rect=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);
+    const W=Math.max(1,Math.round(rect.width*dpr)),H=Math.max(1,Math.round(rect.height*dpr));
+    if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+    const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+    return {ctx,w:rect.width,h:rect.height};
+  }
+
+  function drawTimeChart(id,angle){
+    const {ctx:x,w,h}=chartContext(id);if(w<50)return;
+    const left=36,right=w-8,top=8,bottom=h-23,tmax=Math.max(physics.t,physics.config.sample_dt);
+    let limit=1;
+    if(!angle)for(const r of records)for(let i=1;i<=3;i++)limit=Math.max(limit,Math.abs(r[i]));
+    limit*=1.08;
+    const px=t=>left+t/tmax*(right-left),py=v=>angle?bottom-v/180*(bottom-top):bottom-(v+limit)/(2*limit)*(bottom-top);
+    x.font='10px monospace';x.fillStyle='#8c98aa';x.strokeStyle='#242d3b';
+    for(const value of angle?[0,90,180]:[-limit,0,limit]){
+      const y=py(value);x.beginPath();x.moveTo(left,y);x.lineTo(right,y);x.stroke();x.fillText(value.toFixed(angle?0:1),0,y+3);
+    }
+    x.fillText('0 s',left,bottom+17);x.fillText(tmax.toFixed(2)+' s',Math.max(left,right-52),bottom+17);
+    if(angle){
+      const colors=['#b9a1ff','#ffc857','#ff986b','#64d8ff'];
+      physics.config.thresholds_deg.forEach((value,i)=>{
+        x.strokeStyle=colors[i];x.globalAlpha=.25;x.setLineDash([2,4]);x.beginPath();x.moveTo(left,py(value));x.lineTo(right,py(value));x.stroke();
+        const time=physics.first[i];
+        if(time!==null){x.globalAlpha=.85;x.beginPath();x.moveTo(px(time),top);x.lineTo(px(time),bottom);x.stroke();}
+      });
+      x.globalAlpha=1;x.setLineDash([]);
+    }
+    // Limit drawing work to approximately one point per horizontal pixel.
+    const stride=Math.max(1,Math.floor(records.length/Math.max(1,right-left)));
+    const channels=angle?[8]:[1,2,3];
+    channels.forEach((channel,i)=>{
+      x.strokeStyle=angle?'#ffc857':['#ff6b6b','#74e2a7','#64d8ff'][i];x.lineWidth=1.4;x.beginPath();let started=false;
+      const draw=r=>{const value=angle?Math.acos(clamp(r[8],-1,1))*180/Math.PI:r[channel];
+        if(!Number.isFinite(value)){started=false;return;}if(started)x.lineTo(px(r[0]),py(value));else{x.moveTo(px(r[0]),py(value));started=true;}};
+      for(let j=0;j<records.length;j+=stride)draw(records[j]);draw(records[records.length-1]);x.stroke();
+    });
+    x.lineWidth=1;x.strokeStyle='#edf2f7';x.beginPath();x.moveTo(px(sim.t),top);x.lineTo(px(sim.t),bottom);x.stroke();
+    if(angle&&!Number.isFinite(records[0][8])){x.fillStyle='#8c98aa';x.fillText('零角動量：角度未定義',left,top+20);}
   }
 
   function drawPhase(){
@@ -231,12 +328,41 @@
     if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
     const x=c.getContext('2d'); x.clearRect(0,0,W,H); x.save(); x.scale(dpr,dpr);
     const w=rect.width,h=rect.height; x.strokeStyle='#202937'; x.lineWidth=1; x.beginPath(); x.moveTo(0,h/2);x.lineTo(w,h/2);x.moveTo(w/2,0);x.lineTo(w/2,h);x.stroke();
-    const span=Math.max(sim.Omega*.25,.5), sx=(w*.42)/span, sy=(h*.42)/span;
+    let span=.5;for(const row of records)span=Math.max(span,Math.abs(row[1]),Math.abs(row[3]));
+    const sx=(w*.42)/span, sy=(h*.42)/span;
+    const end=replayIndex===null?records.length-1:replayIndex,stride=Math.max(1,Math.floor(end/500));
+    x.strokeStyle='#74e2a7';x.globalAlpha=.45;x.beginPath();
+    for(let i=0;i<=end;i+=stride){const row=records[i];if(i===0)x.moveTo(w/2+row[1]*sx,h/2-row[3]*sy);else x.lineTo(w/2+row[1]*sx,h/2-row[3]*sy);}
+    x.lineTo(w/2+sim.w[0]*sx,h/2-sim.w[2]*sy);x.stroke();x.globalAlpha=1;
     const a=sim.w[0], b=sim.w[2]; x.fillStyle='#74e2a7'; x.beginPath(); x.arc(w/2+a*sx,h/2-b*sy,4,0,Math.PI*2);x.fill();
     x.fillStyle='#7f8b9c'; x.font='10px system-ui'; x.fillText('ω₁',w-22,h/2-6); x.fillText('ω₃',w/2+6,12); x.restore();
   }
 
   function setupUI(){
+    $('researchForm').addEventListener('submit',applyResearch);
+    $('researchForm').addEventListener('input',()=>{$('parameterStatus').textContent='參數尚未套用；現有軌跡保持原設定。';});
+    $('growingMode').onclick=()=>{
+      const fields=readResearchFields();
+      const phi=ResearchControls.growingPhi(fields.moments,fields.omega,fields.axis);
+      if(Number.isFinite(phi)){$('researchPhi').value=phi;$('parameterStatus').textContent='已填入方向；請按套用重新計算。';}
+      else $('parameterStatus').textContent='請先輸入合法且已排序的慣量。';
+    };
+    $('timeline').oninput=e=>seek(Number(e.target.value));
+    $('stepBack').onclick=()=>seek((replayIndex===null?records.length-1:replayIndex)-1);
+    $('stepForward').onclick=()=>seek((replayIndex===null?records.length-1:replayIndex)+1);
+    $('live').onclick=()=>{replayIndex=null;syncLive();chartDirty=true;renderMetrics();};
+    ['omegaCanvas','angleCanvas'].forEach(id=>$(id).onclick=e=>{
+      const rect=$(id).getBoundingClientRect();
+      const time=clamp((e.clientX-rect.left-36)/(rect.width-44),0,1)*physics.t;
+      seek(ResearchControls.nearestIndex(records,time));
+    });
+    window.addEventListener('resize',()=>{chartDirty=true;});
+    const download=(name,text,type)=>{const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    $('exportConfig').onclick=()=>download('config.json',JSON.stringify(physics.config,null,2),'application/json');
+    $('exportData').onclick=()=>download('timeseries.csv','time_s,w1,w2,w3,qw,qx,qy,qz,alignment,energy_relative_error,L_vector_relative_error\n'+records.map(r=>r.map(v=>Number.isFinite(v)?v:'').join(',')).join('\n'),'text/csv');
+    $('exportEvents').onclick=()=>download('events.json',JSON.stringify({definition_version:2,thresholds_deg:physics.config.thresholds_deg,onset_time:physics.first[0],flip_start_time:physics.first[1],flip_end_time:physics.first[2],full_flip_time:physics.first[3],flip_duration:physics.first[1]!==null&&physics.first[2]!==null?physics.first[2]-physics.first[1]:null,reversal_times:physics.events,reversal_intervals:physics.events.slice(1).map((t,i)=>t-physics.events[i]),zero_crossing_times:physics.zeros,observation_end_s:physics.t,status:norm3(physics.L0)===0?'undefined_zero_momentum':(physics.events.length?'observed':'not_observed_within_window')},null,2),'application/json');
+    $('importConfig').onchange=async e=>{if(!e.target.files.length)return;try{const c=JSON.parse(await e.target.files[0].text());RigidPhysics.create(c);ResearchControls.checkBudget(c);importedConfig=c;reset();$('configStatus').textContent='已載入研究設定；顯示形狀僅為姿態示意。';}catch(error){$('configStatus').textContent=error.message;}};
+    $('clearConfig').onclick=()=>{importedConfig=null;applyPreset(sim.preset);$('configStatus').textContent='使用幾何預設';};
     $('preset').addEventListener('change',e=>applyPreset(e.target.value));
     const bindRange=(id,key,fmt)=>$(id).addEventListener('input',e=>{sim[key]=parseFloat(e.target.value);$(id+'Val').textContent=fmt(sim[key]);reset();});
     bindRange('omega','Omega',v=>v.toFixed(1)+' rad/s');
@@ -247,7 +373,11 @@
     document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{
       sim.speed=+b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('active',x===b));
     }));
-    $('pause').addEventListener('click',()=>{sim.paused=!sim.paused;$('pause').textContent=sim.paused?'繼續':'暫停';});
+    $('pause').addEventListener('click',()=>{
+      if(replayIndex===null&&physics.t>=physics.config.duration-1e-12){seek(0);sim.paused=false;}
+      else sim.paused=!sim.paused;
+      renderMetrics();
+    });
     $('reset').addEventListener('click',reset);
     $('axesToggle').addEventListener('change',e=>sim.showAxes=e.target.checked);
     $('omegaToggle').addEventListener('change',e=>sim.showOmega=e.target.checked);
@@ -261,12 +391,24 @@
     requestAnimationFrame(frame);
     const real=clamp((now-last)/1000,0,.05); last=now;
     if(!sim.paused){
-      sim.accumulator+=real*sim.speed;
-      let guard=0;
-      while(sim.accumulator>=sim.fixedH && guard<240){stepRK4(sim.fixedH);sim.accumulator-=sim.fixedH;guard++;}
+      if(replayIndex!==null){
+        replayClock+=real*sim.speed;
+        replayIndex=ResearchControls.nearestIndex(records,Math.min(replayClock,physics.t));
+        displayRecord();chartDirty=true;
+        if(replayClock>=physics.t){replayIndex=null;syncLive();}
+      }else{
+        sim.accumulator+=real*sim.speed;
+        let guard=0;
+        while(sim.accumulator>=sim.fixedH && guard<240 && physics.t<physics.config.duration-1e-12){const h=Math.min(sim.fixedH,physics.config.duration-physics.t);stepRK4(h);sim.accumulator-=h;guard++;}
+        if(physics.t>=physics.config.duration-1e-12)sim.accumulator=0;
+      }
     }
-    update3D(); controls.update(); renderer.render(scene,camera); drawPhase();
-    if(now-metricClock>80){renderMetrics();metricClock=now;}
+    update3D(); controls.update(); renderer.render(scene,camera);
+    if(now-metricClock>80){
+      renderMetrics();
+      if(chartDirty){drawTimeChart('omegaCanvas',false);drawTimeChart('angleCanvas',true);drawPhase();chartDirty=false;}
+      metricClock=now;
+    }
   }
 
   init3D(); setupUI(); applyPreset('cuboid'); requestAnimationFrame(frame);

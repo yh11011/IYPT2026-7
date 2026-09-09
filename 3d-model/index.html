@@ -44,8 +44,20 @@
   </main>
 
   <section class="chart-panel">
-    <div class="chart-head"><span>Body-frame phase projection · ω₁ vs ω₃</span><span>綠點＝目前狀態</span></div>
-    <canvas id="phaseCanvas"></canvas>
+    <div class="timeline-controls">
+      <button id="stepBack" class="btn" aria-label="上一筆樣本">←</button>
+      <button id="stepForward" class="btn" aria-label="下一筆樣本">→</button>
+      <input id="timeline" type="range" min="0" max="0" value="0" step="1" aria-label="回放時間軸" />
+      <span id="replayTime" class="value">0.000 / 0.000 s</span>
+      <button id="live" class="btn">最新</button>
+    </div>
+    <div class="chart-head"><span id="playbackStatus" role="status">即時計算</span><span>拖曳時間軸或點擊曲線可暫停檢視已記錄的姿態</span></div>
+    <div class="plots">
+      <div><div class="chart-head"><span>角速度 · rad/s</span><span><b class="w1">ω₁</b> <b class="w2">ω₂</b> <b class="w3">ω₃</b></span></div><canvas id="omegaCanvas" aria-label="三軸角速度時間曲線"></canvas></div>
+      <div><div class="chart-head"><span>翻轉角度 · °</span><span>虛線＝首次事件；白線＝回放位置</span></div><canvas id="angleCanvas" aria-label="翻轉角度與事件時間曲線"></canvas></div>
+      <div class="phase-plot"><div class="chart-head"><span>相軌跡 · ω₁ / ω₃</span><span>截至回放位置</span></div><canvas id="phaseCanvas" aria-label="角速度相軌跡"></canvas></div>
+    </div>
+    <div id="eventList" class="event-list" aria-label="跳至首次翻轉事件"></div>
   </section>
 
   <aside id="side" class="side">
@@ -86,8 +98,32 @@
     </div>
 
     <div class="section">
+      <h3>研究參數</h3>
+      <form id="researchForm">
+        <p class="note">編輯後按「套用並重新計算」。自訂慣量時，3D 形狀僅代表主軸方向。</p>
+        <div class="parameter-grid">
+          <label>I₁ · kg·m²<input id="moment1" type="number" step="any" required /></label>
+          <label>I₂ · kg·m²<input id="moment2" type="number" step="any" required /></label>
+          <label>I₃ · kg·m²<input id="moment3" type="number" step="any" required /></label>
+        </div>
+        <p class="note">合法範圍：0 &lt; I₁ ≤ I₂ ≤ I₃ ≤ I₁ + I₂；相等慣量為對稱極限。</p>
+        <label>主要自旋軸<select id="researchAxis"><option value="0">e₁ · 最小慣量</option><option value="1">e₂ · 中間慣量</option><option value="2">e₃ · 最大慣量</option></select></label>
+        <div class="parameter-grid two">
+          <label>Ω · rad/s<input id="researchOmega" type="number" step="any" required /></label>
+          <label>ε · 相對擾動<input id="researchEpsilon" type="number" min="0" step="any" required /></label>
+          <label>φ · degrees<input id="researchPhi" type="number" step="any" required /></label>
+          <label>觀察時間 · s<input id="researchDuration" type="number" min="0.001" max="120" step="any" required /></label>
+        </div>
+        <button id="growingMode" class="btn" type="button">使用線性成長方向</button>
+        <button id="applyResearch" class="btn primary" type="submit">套用並重新計算</button>
+        <p id="parameterStatus" class="note" role="status" aria-live="polite"></p>
+      </form>
+      <p id="initialReadout" class="note"></p>
+      <p id="lambdaReadout" class="note"></p>
+    </div>
+    <div class="section">
       <h3>Time integration</h3>
-      <div class="label-row"><span>模擬速度</span><span class="value">h = 1/720 s</span></div>
+      <div class="label-row"><span>模擬速度</span><span id="stepReadout" class="value">h = 1/1440 s</span></div>
       <div class="seg">
         <button data-speed="0.25">0.25×</button>
         <button data-speed="1" class="active">1×</button>
@@ -105,11 +141,19 @@
     </div>
 
     <div class="section">
+      <h3>Research export · v2</h3>
+      <p class="note">SI 單位；初始角動量參考。15° onset、45°–135°快速翻轉、170°完整翻轉。預設觀察 10 秒。</p>
+      <button id="exportConfig">匯出設定 JSON</button><button id="exportData">匯出時間序列 CSV</button>
+      <button id="exportEvents">匯出事件 JSON</button>
+      <label>載入設定 <input id="importConfig" type="file" accept=".json" /></label>
+      <button id="clearConfig">恢復幾何預設</button><p id="configStatus" class="note"></p>
       <h3>Flip definition</h3>
       <div class="note">「翻轉」不再用單純的 ω₂ = 0 當作事件。系統追蹤所選 body principal axis 在 inertial frame 中與初始守恆角動量方向的夾角，並使用遲滯門檻辨識由同向到反向的姿態切換。ω 分量換號仍可用於動力學分析，但不再冒充姿態翻轉。</div>
     </div>
   </aside>
 </div>
+<script src="./physics-core.js"></script>
+<script src="./research-controls.js"></script>
 <script src="./simulator-v2.js"></script>
 </body>
 </html>

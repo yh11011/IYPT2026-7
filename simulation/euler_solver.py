@@ -30,7 +30,7 @@ def quat_normalize(q: np.ndarray) -> np.ndarray:
     """四元数归一化 (Quaternion normalization)."""
     norm = np.linalg.norm(q)
     if norm == 0:
-        return q
+        raise ValueError('Quaternion must be nonzero.')
     return q / norm
 
 def quat_rotate_vector(q: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -67,6 +67,11 @@ class RigidBody:
     刚体 (Rigid body) 类，存储主转动惯量 (principal moments of inertia) 并提供相关物理量计算。
     """
     def __init__(self, I1: float, I2: float, I3: float):
+        moments = np.asarray([I1, I2, I3], dtype=float)
+        if not np.all(np.isfinite(moments)) or np.any(moments <= 0):
+            raise ValueError('Moments must be finite and positive.')
+        if np.any(np.diff(moments) < 0) or I3 > (I1 + I2) * (1 + 1e-12):
+            raise ValueError('Require I1 <= I2 <= I3 <= I1 + I2; transform frames before sorting.')
         self.I1 = I1
         self.I2 = I2
         self.I3 = I3
@@ -146,8 +151,18 @@ def simulate(body: RigidBody, omega0: np.ndarray, t_span: Tuple[float, float],
     """
     求解无力矩欧拉方程和四元数运动学方程 (Solve torque-free Euler equations and quaternion kinematics).
     """
+    omega0 = np.asarray(omega0, dtype=float)
+    if omega0.shape != (3,) or not np.all(np.isfinite(omega0)):
+        raise ValueError('omega0 must contain three finite values.')
+    if len(t_span) != 2 or not np.all(np.isfinite(t_span)) or t_span[1] <= t_span[0]:
+        raise ValueError('Require a finite increasing time span.')
+    if not np.isfinite(rtol) or not np.isfinite(atol) or min(rtol, atol) <= 0:
+        raise ValueError('Tolerances must be positive and finite.')
     if q0 is None:
         q0 = np.array([1.0, 0.0, 0.0, 0.0]) # 默认单位旋转 (Identity rotation)
+    q0 = np.asarray(q0, dtype=float)
+    if q0.shape != (4,) or not np.all(np.isfinite(q0)):
+        raise ValueError('q0 must contain four finite values.')
     q0 = quat_normalize(q0)
     
     # 状态向量 (State vector): y = [w1, w2, w3, q0, q1, q2, q3]
@@ -173,6 +188,8 @@ def simulate(body: RigidBody, omega0: np.ndarray, t_span: Tuple[float, float],
         
     # DOP853 提供极高精度，适合刚体长期积分，能很好地维持守恒律
     sol = solve_ivp(dynamics, t_span, y0, t_eval=t_eval, method='DOP853', rtol=rtol, atol=atol)
+    if not sol.success:
+        raise RuntimeError(sol.message)
     
     omega = sol.y[0:3, :]
     quaternions = sol.y[3:7, :]
@@ -246,7 +263,7 @@ def theoretical_growth_rate(body: RigidBody, Omega: float) -> float:
     val = (I2 - I1) * (I3 - I2) / (I1 * I3)
     if val <= 0:
         return 0.0
-    return Omega * np.sqrt(val)
+    return abs(Omega) * np.sqrt(val)
 
 def theoretical_flip_time(body: RigidBody, Omega: float, epsilon: float) -> float:
     """

@@ -67,7 +67,18 @@ def first_threshold_time(t, y, threshold, direction="above"):
     return float(t0 + alpha * (t1 - t0))
 
 
-def flip_observables(result, axis=2,
+def flip_coordinate(result, axis=1):
+    """Sign-corrected alignment with initial world angular momentum, not spin phase."""
+    axes = body_axis_history(result, axis)
+    momentum = result.angular_momentum_lab()[:, 0]
+    magnitude = np.linalg.norm(momentum)
+    if magnitude == 0:
+        return np.full(result.t.shape, np.nan)
+    alignment = axes @ (momentum / magnitude)
+    return np.clip(alignment * (1 if alignment[0] >= 0 else -1), -1, 1)
+
+
+def flip_observables(result, axis=1,
                      onset_angle_deg=15.0,
                      flip_start_deg=45.0,
                      flip_end_deg=135.0,
@@ -78,10 +89,11 @@ def flip_observables(result, axis=2,
     be reported explicitly and may later be adjusted to match the experiment.
     """
     thresholds = [onset_angle_deg, flip_start_deg, flip_end_deg, full_flip_deg]
-    if thresholds != sorted(thresholds):
-        raise ValueError("Flip-angle thresholds must be non-decreasing.")
+    if not np.all(np.isfinite(thresholds)) or not 0 < thresholds[0] < thresholds[1] < 90 < thresholds[2] < thresholds[3] < 180:
+        raise ValueError("Require 0 < onset < start < 90 < end < full < 180 degrees.")
 
-    angle = orientation_angle(result, axis=axis)
+    coordinate = flip_coordinate(result, axis)
+    angle = np.arccos(coordinate)
     deg = np.degrees(angle)
 
     onset_time = first_threshold_time(result.t, deg, onset_angle_deg)
@@ -94,7 +106,28 @@ def flip_observables(result, axis=2,
     else:
         flip_duration = np.nan
 
+    reversals, zeros = [], []
+    edge = np.cos(np.radians(full_flip_deg))
+    armed = bool(coordinate[0] >= -edge)
+    state = 1
+    for i in range(1, len(coordinate)):
+        before, after = coordinate[i-1], coordinate[i]
+        if before * after < 0:
+            zeros.append(float(result.t[i-1] - before * (result.t[i]-result.t[i-1]) / (after-before)))
+        if not armed:
+            armed = bool(after >= -edge)
+        elif state * after <= edge:
+            target = state * edge
+            reversals.append(float(result.t[i-1] + (target-before) * (result.t[i]-result.t[i-1]) / (after-before)))
+            state *= -1
     return {
+        "definition_version": 2,
+        "coordinate": coordinate,
+        "reversal_times": reversals,
+        "zero_crossing_times": zeros,
+        "reversal_intervals": np.diff(reversals).tolist(),
+        "status": "undefined_zero_momentum" if np.all(np.isnan(coordinate)) else ("observed" if reversals else "not_observed_within_window"),
+        "observation_end_s": float(result.t[-1]),
         "angle_deg": deg,
         "onset_time": onset_time,
         "flip_start_time": flip_start_time,
@@ -121,7 +154,7 @@ def flight_time_same_height(v0_vertical, g=9.80665):
     return 2.0 * v0_vertical / g
 
 
-def free_fall_visibility(result, v0_vertical, axis=2, g=9.80665, **kwargs):
+def free_fall_visibility(result, v0_vertical, axis=1, g=9.80665, **kwargs):
     """Compare ideal flight time with orientation-based flip observables."""
     obs = flip_observables(result, axis=axis, **kwargs)
     T = flight_time_same_height(v0_vertical, g=g)

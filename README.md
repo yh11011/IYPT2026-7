@@ -1,4 +1,8 @@
 # IYPT 2026 Problem 7 — Tennis Racket Theorem
+
+目前正式數值流程為 **v2**：請先閱讀 [數值研究與重現指南](docs/simulation_research_v2.md)。執行 `python3 simulation/scaling_study.py` 產生可追溯的研究圖表，或以 `python3 simulation/research.py` 匯出單次設定與軌跡。根目錄與 3D 入口共用研究介面。
+
+下方舊版輸出路徑說明屬歷史流程；`observable_study.py` 現在導向獨立的 v2 研究目錄。舊版姿態軸與 epsilon 定義產生的數字必須重新計算。
 ### 剛體非對稱自由旋轉與中間軸不穩定性研究
 
 本倉庫是 IYPT 2026 Problem 7「Tennis Racket Theorem」的**研究前置準備工作區**。目前已完成理論整理、數值模擬工具、3D 互動模型與實驗方案設計；**尚未進行正式實體實驗，因此本倉庫不宣稱任何實驗驗證結果。**
