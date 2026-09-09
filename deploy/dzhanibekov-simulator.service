@@ -5,11 +5,10 @@ After=network.target
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/dzhanibekov-simulator
+WorkingDirectory=/home/ubuntu/dzhanibekov-simulator/3d-model
 ExecStart=/usr/bin/python3 -m http.server 4174 --bind 127.0.0.1
 Restart=on-failure
 RestartSec=3
 
 [Install]
 WantedBy=multi-user.target
-
