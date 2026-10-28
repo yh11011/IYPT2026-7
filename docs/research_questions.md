@@ -1,6 +1,6 @@
 # Research Questions — Tennis Racket Theorem
 
-目前專題處於前置與數值研究階段。正式研究主線如下。
+2026-10-28 已完成以下六題的理論與數值分析，成果見 [`research_report.md`](../research_report.md) 與 [`3d-model/research/`](../3d-model/research/)。尚無實體實驗資料；實驗方案與不確定度規劃已整理進簡報。正式研究主線如下。
 
 ## RQ1 — 為什麼中間主軸不穩定？
 以 Euler equations 與線性穩定性分析證明：若 $I_1<I_2<I_3$，繞 $I_1$、$I_3$ 的純旋轉為線性穩定，而繞 $I_2$ 的純旋轉具有實特徵值，會放大小擾動。

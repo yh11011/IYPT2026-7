@@ -1,14 +1,16 @@
 # IYPT 2026 Problem 7 — Tennis Racket Theorem
 
+**2026-10-28：六題理論與數值研究、63 組案例與 31 頁完整簡報已交付。** [研究成果](research_report.md) · [線上簡報與下載](https://dzhanibekov.nex11.me/research/)。包含 PPTX（講者備註與 HTML 附件）、PDF、單檔離線 HTML、原始資料與來源快照；尚無實體實驗量測。
+
 目前正式數值流程為 **v2**：請先閱讀 [數值研究與重現指南](docs/simulation_research_v2.md)。執行 `python3 simulation/scaling_study.py` 產生可追溯的研究圖表，或以 `python3 simulation/research.py` 匯出單次設定與軌跡。根目錄與 3D 入口共用研究介面。
 
 下方舊版輸出路徑說明屬歷史流程；`observable_study.py` 現在導向獨立的 v2 研究目錄。舊版姿態軸與 epsilon 定義產生的數字必須重新計算。
 ### 剛體非對稱自由旋轉與中間軸不穩定性研究
 
-本倉庫是 IYPT 2026 Problem 7「Tennis Racket Theorem」的**研究前置準備工作區**。目前已完成理論整理、數值模擬工具、3D 互動模型與實驗方案設計；**尚未進行正式實體實驗，因此本倉庫不宣稱任何實驗驗證結果。**
+本倉庫是 IYPT 2026 Problem 7「Tennis Racket Theorem」的**理論與數值研究工作區**。目前已完成六個研究問題的理論與數值分析、3D 互動模型、完整簡報與實驗方案設計；**尚未進行正式實體實驗，因此本倉庫不宣稱任何實驗驗證結果。**
 
 目前內容包含：
-1. **研究前置整理**（`research_report.md`）
+1. **理論與數值研究成果**（`research_report.md`）
 2. **Python 數值模擬工具**（`simulation/`）
 3. **可觀察翻轉量分析**（姿態角、onset time、flip duration、full-flip time、free-fall visibility）
 4. **實驗規劃**（`experiment/`）

@@ -54,3 +54,9 @@ python3 -m http.server 4174
 `observable_study.py` 命令現在導向 v2 研究。歷史 `parameter_sweep.py`、`theory_comparison.py` 和陀螺儀分析仍屬 omega 分量過零診斷，其 flip 標籤不可與 v2 姿態門檻混用。舊輸出須重新計算；舊報告中的數字不會自動獲得 v2 有效性。
 
 下一階段實驗須提供慣量與主軸估計、釋放時間、初始角速度／姿態、實際時間戳及量測不確定度。由動力學積分重建的姿態不能冒充獨立影片量測。先做少量試拍確認事件可辨識，再決定影像追蹤與非理想力矩模型。
+
+## 完整理論與數值研究簡報（2026-10-28）
+
+成果入口：[研究報告](../research_report.md)、[公開下載](https://dzhanibekov.nex11.me/research/)。`simulation/complete_study.py --output NEW_DIRECTORY` 補齊三軸穩定性、慣量成長率、方向／分離軌道與自由落體研究，與 `scaling_study.py` 共 63 組案例。`tools/build_research_presentation.py --study COMPLETE_DIRECTORY --scaling SCALING_DIRECTORY` 由原始結果產出 31 頁 PPTX／PDF／HTML、研究報告、單檔離線 HTML 與資料包；額外依賴見 `tools/presentation-requirements.txt`。
+
+初始成長率擬合只取首次超過上界前的連續初始分支，避免後續翻轉重回相同幅度區間而污染擬合。成長模態基準滿足 `2EI2-L²≈0`，屬分離軌道；不能將數值捨入後的重複翻轉當成物理週期。

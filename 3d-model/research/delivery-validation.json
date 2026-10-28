@@ -1,0 +1,14 @@
+{
+  "utc": "2026-10-28T04:05:13.183473+00:00",
+  "slides": 31,
+  "numerical_cases": 63,
+  "python_tests": 13,
+  "javascript_tests": 4,
+  "existing_workbench_browser": "passed",
+  "offline_simulator": "passed with all HTTP(S) blocked; config import, replay, export checked",
+  "event_difference_s": 1.230851331968097e-07,
+  "pptx_embedded_html": "byte-identical to simulator.html; desktop activation not tested",
+  "pdf": "31 pages; mathematical minus preserved",
+  "public_urls": "HTTP 200; public JS hashes match; HTML matches origin except existing CDN scripts before closing body; public UI checked",
+  "evidence": "theory and numerical simulation only; physical experiment pending"
+}
