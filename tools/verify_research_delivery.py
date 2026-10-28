@@ -52,7 +52,9 @@ def main():
   browser.close()
  public_paths=['research/','research/presentation.html','research/research-presentation.pptx','research/research-presentation.pdf','research/research-data.zip','research/simulator.html','research/research-bundle.zip']
  for path in public_paths:
-  with urllib.request.urlopen(urllib.request.Request(BASE+path,headers={'User-Agent':'Mozilla/5.0'},method='HEAD'),timeout=30) as res:assert res.status==200
+  target=ROOT/'3d-model'/path
+  query='?v='+hashlib.sha256(target.read_bytes()).hexdigest()[:12] if target.is_file() else ''
+  with urllib.request.urlopen(urllib.request.Request(BASE+path+query,headers={'User-Agent':'Mozilla/5.0'},method='HEAD'),timeout=30) as res:assert res.status==200
  for path in ['index.html','physics-core.js','research-controls.js','simulator-v2.js','research/simulator.html']:
   with urllib.request.urlopen(urllib.request.Request(BASE+path,headers={'User-Agent':'Mozilla/5.0'}),timeout=30) as res:data=res.read()
   local=(ROOT/'3d-model'/path).read_bytes()
@@ -73,6 +75,16 @@ def main():
  with zipfile.ZipFile(OUT/'research-bundle.zip','w',zipfile.ZIP_DEFLATED) as z:
   for f in sorted(OUT.rglob('*')):
    if f.is_file() and f.name!='research-bundle.zip':z.write(f,f.relative_to(OUT))
+ # The public portal points to the final archive; the archived portal remains valid offline.
+ import re
+ portal=(OUT/'index.html').read_text()
+ for f in OUT.iterdir():
+  if f.is_file() and f.name!='index.html':
+   tag=hashlib.sha256(f.read_bytes()).hexdigest()[:12]+'-download'
+   portal=re.sub(r'href="'+re.escape(f.name)+r'(?:\?v=[^"]*)?"','href="'+f.name+'?v='+tag+'"',portal)
+ (OUT/'index.html').write_text(portal)
+ manifest['files']['index.html']=hashlib.sha256((OUT/'index.html').read_bytes()).hexdigest()
+ (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  print(json.dumps(record,ensure_ascii=False,indent=2))
 
 if __name__=='__main__':main()

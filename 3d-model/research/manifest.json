@@ -1,5 +1,5 @@
 {
-  "engine_revision": "59e909e6d66d4a654f9710ea6207fd38c97bf348",
+  "engine_revision": "590f401714f0de677a6de14a7ac9bf48f98a5f7a",
   "study": "simulation/output/complete-delivery-20261028",
   "scaling": "simulation/output/scaling-v2-20261028T035429866705",
   "vendor_sha256": {
@@ -14,20 +14,20 @@
     "figures/inertia_study.png": "73c3663b44952aae577141506f26b181714b5a36be7618f04af995c3dfc86450",
     "figures/numerical_error.png": "a2f1da264fdb0ed7ec2c02f6db92120b70571b8ede809187b301a76ffef410d3",
     "figures/observable_definition.png": "4e3f29d6dd9772d2e536d199a48b64fe3f6ecb0536e1c149fe5fa5513173a8da",
-    "figures/offline-simulator.png": "93a897389761d9a1d01f3797bd8ac364eeab2e1219cecbce242cf96c5c9143ed",
+    "figures/offline-simulator.png": "0e7190ecaac81fd615dd55a842175e97ef024208f95876b05a0b2ba79920404f",
     "figures/perturbation_scaling.png": "c59290862494660759466e472daa8b63057cf70a7630491bcf86f9c4901f0d39",
     "figures/phase_study.png": "7e703dd705541d70d73f66a316322d2677c13709b976b2050bee0e637ca721f9",
-    "figures/public-simulator.png": "f96e909b527752fc8f0958223d1eb53cbc5d735733dccc8f42aac6dd385c5fd6",
+    "figures/public-simulator.png": "00f3325a0f329d22bfc75e62d63cedd30237e81c8df80f413c294406aefe2306",
     "figures/speed_scaling.png": "b0135287baadd0cec3c52db93a851cf459cb2c0c83fc0558c5df69c6408251b6",
     "html-attachment.png": "ff4ff5527518dc95b1bb0e285eeed00d7ae6bae7504916a659d52fa216bf3f2e",
-    "index.html": "0c4a845a42b76328e333aff600208e2dec275542310482e4a13b0a599ef86938",
+    "index.html": "60429c47174e5941e81bb2fe147d8102f92ace0bb433627e44c18e044c43f446",
     "presentation.html": "f37fdd596c3364aafb0aa43bcab0dc84704e2855818e3418236eb7a99b625f87",
-    "research-data.zip": "81e9de410807e4c6859fda185419e4301dc216b6108bac364d562fe68a9407ea",
-    "research-presentation.pdf": "c2402515946a71643f9a7d20195155c9c0ab01d5760fe804d25b0d8ac0308bc3",
-    "research-presentation.pptx": "2e790a3cd36715f35fd42074ecf614bd35850e7841091ec0db47354ccf5844ec",
+    "research-data.zip": "e4afddb6307ed1c8fe5948a4bb6b7a516007951375715cf89a3c03287f7572cc",
+    "research-presentation.pdf": "f71a4139066bc53a44bf62707edcdc386845cf0e7c58b6b8c97c82d9841a66c2",
+    "research-presentation.pptx": "e0d067fa58c684ff180e0802efa008615b302fcaa69df1a33ccdb72022f4df12",
     "research-report.md": "f024bad53332e823faa67e562c91c0b7ead5bce1d6e71fb93bf76f842c6e1f61",
     "simulator.html": "6cc106728724af5202ff9c49fea973ed33f56810b873560b1571add875cfc9a8",
     "slides.json": "44dbb62074f5c6e971a1b12141017f6415c334b9f4827f31c0745d026825f385",
-    "delivery-validation.json": "f5758eb18c4a419d94517be18823f10a4aace1e38fb377c5a1fec50b481150ed"
+    "delivery-validation.json": "2568edc5056ca4a886a86072051ea12aa16f4eb214500ab4f155dabcf036ae80"
   }
 }
